@@ -336,6 +336,7 @@ namespace medicalapp.Controllers
 
             if (!ModelState.IsValid)
             {
+                ViewBag.ActiveTab = "personal";
                 await PopulateProfileData(model, user, userRole);
                 return View("Profile", model);
             }
@@ -353,6 +354,7 @@ namespace medicalapp.Controllers
                 {
                     ModelState.AddModelError(string.Empty, error.Description);
                 }
+                ViewBag.ActiveTab = "personal";
                 await PopulateProfileData(model, user, userRole);
                 return View("Profile", model);
             }
@@ -389,6 +391,7 @@ namespace medicalapp.Controllers
             }
 
             TempData["Success"] = "Profile updated successfully!";
+            TempData["ActiveTab"] = "personal";
             return RedirectToAction("Profile");
         }
 
@@ -429,6 +432,7 @@ namespace medicalapp.Controllers
                 model.LastName = user.LastName;
                 model.PhoneNumber = user.PhoneNumber;
                 model.Address = user.Address;
+                ViewBag.ActiveTab = "security";
                 await PopulateProfileData(model, user, userRole);
                 return View("Profile", model);
             }
@@ -446,11 +450,13 @@ namespace medicalapp.Controllers
                 model.LastName = user.LastName;
                 model.PhoneNumber = user.PhoneNumber;
                 model.Address = user.Address;
+                ViewBag.ActiveTab = "security";
                 await PopulateProfileData(model, user, userRole);
                 return View("Profile", model);
             }
 
             TempData["Success"] = "Password changed successfully!";
+            TempData["ActiveTab"] = "security";
             return RedirectToAction("Profile");
         }
     }
