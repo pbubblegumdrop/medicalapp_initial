@@ -16,7 +16,7 @@ public interface IAppointmentService
         TimeSpan endTime,
         CancellationToken cancellationToken = default);
 
-    Task<Appointment?> BookAsync(BookAppointmentRequest request, CancellationToken cancellationToken = default);
+    Task<BookAppointmentResult> BookAsync(BookAppointmentRequest request, CancellationToken cancellationToken = default);
 
     Task<RescheduleResult> RescheduleAsync(
         RescheduleAppointmentRequest request,
@@ -128,6 +128,25 @@ public interface IAppointmentService
     Task PopulateRescheduleDisplayAsync(
         RescheduleAppointmentViewModel model,
         CancellationToken cancellationToken = default);
+}
+
+public sealed class BookAppointmentResult
+{
+    public Appointment? Appointment { get; init; }
+    public bool DoctorNotFound { get; init; }
+    public bool InvalidSlot { get; init; }
+    public string? ErrorMessage { get; init; }
+
+    public bool Success => Appointment != null;
+
+    public static BookAppointmentResult Succeeded(Appointment appointment) =>
+        new() { Appointment = appointment };
+
+    public static BookAppointmentResult DoctorNotFoundResult() =>
+        new() { DoctorNotFound = true };
+
+    public static BookAppointmentResult InvalidSlotResult(string message) =>
+        new() { InvalidSlot = true, ErrorMessage = message };
 }
 
 public sealed class BookAppointmentRequest

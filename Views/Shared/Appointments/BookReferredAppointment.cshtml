@@ -3,6 +3,7 @@
 @{
     ViewData["Title"] = "Book Referred Appointment - MediCloud";
     Layout = "_Layout";
+    var slotsController = User.IsInRole("Doctor") ? "Doctor" : "Receptionist";
 }
 
 <div class="booking-container">
@@ -20,15 +21,10 @@
                 @Html.AntiForgeryToken()
                 <div asp-validation-summary="All" class="text-danger" style="margin-bottom: 15px;"></div>
                 <input type="hidden" asp-for="PatientId" />
-                <input type="hidden" asp-for="DoctorId" />
+                <input type="hidden" asp-for="DoctorId" id="DoctorId" />
                 <input type="hidden" asp-for="Type" value="In-Person" />
 
-                <div class="form-group">
-                    <label asp-for="AppointmentDate"></label>
-                    <input asp-for="AppointmentDate" class="form-control" type="datetime-local" value="@Model.AppointmentDate.ToString("yyyy-MM-ddTHH:mm")" step="60" />
-                    <span asp-validation-for="AppointmentDate" class="text-danger"></span>
-                    <small class="text-muted">Please select a date and time for the patient.</small>
-                </div>
+                @await Html.PartialAsync("Appointments/_BookingSlotPicker")
 
                 <div class="form-group">
                     <label asp-for="ReasonForVisit"></label>
@@ -53,3 +49,17 @@
         </div>
     </div>
 </div>
+
+@section Scripts {
+    <script src="~/js/booking-slots.js" asp-append-version="true"></script>
+    <script>
+        initBookingSlots({
+            slotsUrl: '@Url.Action("GetAvailableSlots", slotsController)',
+            doctorSelector: '#DoctorId',
+            dateSelector: '#bookingDate',
+            slotSelector: '#bookingTimeSlot',
+            hiddenSelector: '#appointmentDateTime',
+            hintSelector: '#bookingSlotHint'
+        });
+    </script>
+}

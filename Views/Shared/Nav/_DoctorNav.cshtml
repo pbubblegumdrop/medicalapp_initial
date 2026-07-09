@@ -3,6 +3,7 @@
     var action = ViewContext.RouteData.Values["action"]?.ToString();
     var isDoctor = controller == "Doctor";
     var isRequestsActive = isDoctor && action is "MyReferrals" or "ReportRequests" or "GenerateReport" or "RejectReportRequest";
+    var isScheduleActive = isDoctor && action is "MySchedule" or "EditSchedule" or "SaveSchedule";
     var pendingReferrals = ViewBag.PendingReferrals as int? ?? 0;
 }
 
@@ -14,6 +15,11 @@
 <li>
     <a href="@Url.Action("Appointments", "Doctor")" class="@(isDoctor && action == "Appointments" ? "active" : "")">
         <i class="fas fa-calendar-check"></i> Appointments
+    </a>
+</li>
+<li>
+    <a href="@Url.Action("MySchedule", "Doctor")" class="@(isScheduleActive ? "active" : "")">
+        <i class="fas fa-calendar-alt"></i> My Schedule
     </a>
 </li>
 <li>

@@ -1,0 +1,103 @@
+@model medicalapp.Models.ViewModels.DoctorScheduleFormViewModel
+
+@{
+    ViewData["PageCss"] = "~/css/pages/doctor-clinical.css";
+    ViewData["Title"] = Model.Id.HasValue ? "Edit Schedule Block - MediCloud" : "Add Schedule Block - MediCloud";
+    Layout = "_Layout";
+    var isEdit = Model.Id.HasValue;
+}
+
+<div class="doctor-container">
+    <div class="container">
+        <h2>@(isEdit ? "✏️ Edit Schedule Block" : "➕ Add Schedule Block")</h2>
+        <p class="text-muted">Configure clinic hours, slot length, and optional effective dates.</p>
+        @await Html.PartialAsync("_TempDataAlerts")
+
+        <div class="form-page-card schedule-form-card">
+            <form asp-action="SaveSchedule" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" asp-for="Id" />
+                <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+                <div class="form-section">
+                    <h4>Weekly Time Block</h4>
+                    <div class="form-group">
+                        <label asp-for="DayOfWeek"></label>
+                        <select asp-for="DayOfWeek" asp-items="Html.GetEnumSelectList<DayOfWeek>()" class="form-control"></select>
+                        <span asp-validation-for="DayOfWeek" class="text-danger"></span>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group half">
+                            <label asp-for="StartTime"></label>
+                            <input asp-for="StartTime" class="form-control" type="time" />
+                            <span asp-validation-for="StartTime" class="text-danger"></span>
+                        </div>
+                        <div class="form-group half">
+                            <label asp-for="EndTime"></label>
+                            <input asp-for="EndTime" class="form-control" type="time" />
+                            <span asp-validation-for="EndTime" class="text-danger"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h4>Booking Settings</h4>
+                    <div class="form-row">
+                        <div class="form-group half">
+                            <label asp-for="SlotDuration"></label>
+                            <select asp-for="SlotDuration" class="form-control">
+                                <option value="15">15 minutes</option>
+                                <option value="20">20 minutes</option>
+                                <option value="30">30 minutes</option>
+                                <option value="45">45 minutes</option>
+                                <option value="60">60 minutes</option>
+                            </select>
+                            <span asp-validation-for="SlotDuration" class="text-danger"></span>
+                        </div>
+                        <div class="form-group half">
+                            <label asp-for="MaxPatientsPerDay"></label>
+                            <input asp-for="MaxPatientsPerDay" class="form-control" type="number" min="1" max="100" />
+                            <span asp-validation-for="MaxPatientsPerDay" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="checkbox-label">
+                            <input asp-for="IsAvailable" type="checkbox" />
+                            <span>@Html.DisplayNameFor(m => m.IsAvailable)</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h4>Effective Period <small class="text-muted">(optional)</small></h4>
+                    <p class="text-muted schedule-hint">Leave blank for a recurring weekly schedule. Set dates for temporary or seasonal hours.</p>
+                    <div class="form-row">
+                        <div class="form-group half">
+                            <label asp-for="StartDate"></label>
+                            <input asp-for="StartDate" class="form-control" type="date" />
+                            <span asp-validation-for="StartDate" class="text-danger"></span>
+                        </div>
+                        <div class="form-group half">
+                            <label asp-for="EndDate"></label>
+                            <input asp-for="EndDate" class="form-control" type="date" />
+                            <span asp-validation-for="EndDate" class="text-danger"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save"></i> @(isEdit ? "Save Changes" : "Add Block")
+                    </button>
+                    <a href="@Url.Action("MySchedule")" class="btn btn-outline">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{ await Html.RenderPartialAsync("_ValidationScriptsPartial"); }
+}

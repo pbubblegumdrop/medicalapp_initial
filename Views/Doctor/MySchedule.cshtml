@@ -1,0 +1,199 @@
+@model medicalapp.Models.ViewModels.DoctorSchedulePageViewModel
+
+@{
+    ViewData["PageCss"] = "~/css/pages/doctor-clinical.css";
+
+    ViewData["Title"] = "My Schedule - MediCloud";
+
+    Layout = "_Layout";
+
+    var dayOrder = new[]
+
+    {
+
+        DayOfWeek.Monday, DayOfWeek.Tuesday, DayOfWeek.Wednesday,
+
+        DayOfWeek.Thursday, DayOfWeek.Friday, DayOfWeek.Saturday, DayOfWeek.Sunday
+
+    };
+
+    var grouped = Model.Schedules
+
+        .GroupBy(s => s.DayOfWeek)
+
+        .OrderBy(g => Array.IndexOf(dayOrder, g.Key));
+
+}
+
+
+
+<div class="doctor-container">
+
+    <div class="container">
+
+        <div class="schedule-page-header">
+
+            <div>
+
+                <h2>🗓️ My Clinic Schedule</h2>
+
+                <p class="text-muted">Manage weekly hours and booking slots — @Model.DoctorName</p>
+
+            </div>
+
+            <a href="@Url.Action("EditSchedule")" class="btn btn-primary">
+
+                <i class="fas fa-plus"></i> Add Time Block
+
+            </a>
+
+        </div>
+
+
+
+        @await Html.PartialAsync("_TempDataAlerts")
+
+
+
+        @if (Model.Schedules.Any())
+
+        {
+
+            <div class="schedule-week-grid">
+
+                @foreach (var dayGroup in grouped)
+
+                {
+
+                    <div class="schedule-day-card">
+
+                        <div class="schedule-day-header">
+
+                            <h3>@dayGroup.Key</h3>
+
+                            <span class="schedule-day-count">@dayGroup.Count() block(s)</span>
+
+                        </div>
+
+
+
+                        @foreach (var schedule in dayGroup.OrderBy(s => s.StartTime))
+
+                        {
+
+                            <div class="schedule-block @(schedule.IsAvailable ? "" : "schedule-block--inactive")">
+
+                                <div class="schedule-block-main">
+
+                                    <div class="schedule-block-time">
+
+                                        <i class="fas fa-clock"></i>
+
+                                        @schedule.StartTime.ToString(@"hh\:mm") – @schedule.EndTime.ToString(@"hh\:mm")
+
+                                    </div>
+
+                                    <div class="schedule-block-meta">
+
+                                        <span><i class="fas fa-hourglass-half"></i> @schedule.SlotDuration min slots</span>
+
+                                        <span><i class="fas fa-users"></i> max @schedule.MaxPatientsPerDay / day</span>
+
+                                        @if (schedule.StartDate.HasValue || schedule.EndDate.HasValue)
+
+                                        {
+
+                                            <span class="schedule-effective">
+
+                                                <i class="fas fa-calendar-alt"></i>
+
+                                                @(schedule.StartDate?.ToString("dd MMM yyyy") ?? "—")
+
+                                                →
+
+                                                @(schedule.EndDate?.ToString("dd MMM yyyy") ?? "—")
+
+                                            </span>
+
+                                        }
+
+                                    </div>
+
+                                </div>
+
+                                <div class="schedule-block-status">
+
+                                    <span class="request-status @(schedule.IsAvailable ? "status-approved" : "status-rejected")">
+
+                                        @(schedule.IsAvailable ? "Open" : "Closed")
+
+                                    </span>
+
+                                </div>
+
+                                <div class="schedule-block-actions">
+
+                                    <a href="@Url.Action("EditSchedule", new { id = schedule.Id })" class="btn btn-outline btn-sm">
+
+                                        <i class="fas fa-edit"></i> Edit
+
+                                    </a>
+
+                                    <form asp-action="DeleteSchedule" method="post" class="inline-form"
+
+                                          onsubmit="return confirm('Remove this schedule block? Existing appointments are not affected.');">
+
+                                        @Html.AntiForgeryToken()
+
+                                        <input type="hidden" name="scheduleId" value="@schedule.Id" />
+
+                                        <button type="submit" class="btn btn-outline btn-sm btn-danger-outline">
+
+                                            <i class="fas fa-trash"></i> Delete
+
+                                        </button>
+
+                                    </form>
+
+                                </div>
+
+                            </div>
+
+                        }
+
+                    </div>
+
+                }
+
+            </div>
+
+        }
+
+        else
+
+        {
+
+            @await Html.PartialAsync("_EmptyState", new EmptyStateViewModel
+
+            {
+
+                Message = "No schedule blocks yet.",
+
+                SubMessage = "Add your clinic hours so patients can book available slots."
+
+            })
+
+        }
+
+
+
+        <div class="quick-actions">
+
+            <a href="@Url.Action("Dashboard")" class="btn btn-outline">Back to Dashboard</a>
+
+        </div>
+
+    </div>
+
+</div>
+

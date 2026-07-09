@@ -190,9 +190,10 @@ public class UserService : IUserService
 
         await _userManager.AddToRoleAsync(user, request.Role);
 
+        Doctor? doctor = null;
         if (request.Role == "Doctor")
         {
-            var doctor = new Doctor
+            doctor = new Doctor
             {
                 UserId = user.Id,
                 Specialization = request.Specialization ?? "General",
@@ -212,6 +213,12 @@ public class UserService : IUserService
         }
 
         await _context.SaveChangesAsync(cancellationToken);
+
+        if (doctor != null)
+        {
+            _context.Schedules.AddRange(ScheduleService.CreateDefaultSchedules(doctor.Id));
+            await _context.SaveChangesAsync(cancellationToken);
+        }
 
         return UserCreationResult.Succeeded(user.Id);
     }

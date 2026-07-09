@@ -13,15 +13,18 @@ public class DoctorController : Controller
     private readonly UserManager<ApplicationUser> _userManager;
     private readonly IAppointmentService _appointmentService;
     private readonly IDoctorService _doctorService;
+    private readonly IScheduleService _scheduleService;
 
     public DoctorController(
         UserManager<ApplicationUser> userManager,
         IAppointmentService appointmentService,
-        IDoctorService doctorService)
+        IDoctorService doctorService,
+        IScheduleService scheduleService)
     {
         _userManager = userManager;
         _appointmentService = appointmentService;
         _doctorService = doctorService;
+        _scheduleService = scheduleService;
     }
 
     public async Task<IActionResult> Dashboard()
@@ -39,6 +42,122 @@ public class DoctorController : Controller
 
         ViewBag.PendingReferrals = data.PendingReferrals;
         return View(data.ViewModel);
+    }
+
+    public async Task<IActionResult> MySchedule()
+    {
+        var context = await RequireDoctorAsync();
+        if (context.ErrorResult != null)
+        {
+            return context.ErrorResult;
+        }
+
+        await _scheduleService.EnsureDefaultSchedulesAsync(context.Doctor!.Id);
+        var schedules = await _scheduleService.GetDoctorSchedulesAsync(context.Doctor.Id);
+
+        return View(new DoctorSchedulePageViewModel
+        {
+            DoctorName = $"Dr. {context.User!.FirstName} {context.User.LastName}",
+            Schedules = schedules
+        });
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> EditSchedule(int? id)
+    {
+        var context = await RequireDoctorAsync();
+        if (context.ErrorResult != null)
+        {
+            return context.ErrorResult;
+        }
+
+        DoctorScheduleFormViewModel model;
+        if (id.HasValue)
+        {
+            var existing = await _scheduleService.GetScheduleForEditAsync(id.Value, context.Doctor!.Id);
+            if (existing == null)
+            {
+                return NotFound();
+            }
+
+            model = existing;
+        }
+        else
+        {
+            model = new DoctorScheduleFormViewModel();
+        }
+
+        return View(model);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> SaveSchedule(DoctorScheduleFormViewModel model)
+    {
+        var context = await RequireDoctorAsync();
+        if (context.ErrorResult != null)
+        {
+            return context.ErrorResult;
+        }
+
+        if (!ModelState.IsValid)
+        {
+            return View(nameof(EditSchedule), model);
+        }
+
+        var result = await _scheduleService.SaveScheduleAsync(context.Doctor!.Id, model);
+        if (result.NotFound)
+        {
+            return NotFound();
+        }
+
+        if (result.Forbidden)
+        {
+            return Forbid();
+        }
+
+        if (!string.IsNullOrEmpty(result.ErrorMessage))
+        {
+            ModelState.AddModelError(string.Empty, result.ErrorMessage);
+            return View(nameof(EditSchedule), model);
+        }
+
+        TempData["Success"] = model.Id.HasValue
+            ? "Schedule block updated."
+            : "Schedule block added.";
+        return RedirectToAction(nameof(MySchedule));
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> DeleteSchedule(int scheduleId)
+    {
+        var context = await RequireDoctorAsync();
+        if (context.ErrorResult != null)
+        {
+            return context.ErrorResult;
+        }
+
+        var result = await _scheduleService.DeleteScheduleAsync(scheduleId, context.Doctor!.Id);
+        if (result.NotFound)
+        {
+            return NotFound();
+        }
+
+        if (result.Forbidden)
+        {
+            return Forbid();
+        }
+
+        TempData["Success"] = "Schedule block removed.";
+        return RedirectToAction(nameof(MySchedule));
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> GetAvailableSlots(int doctorId, DateTime date)
+    {
+        var slots = await _scheduleService.GetAvailableSlotsAsync(doctorId, date);
+        return Json(slots.Select(s => new { value = s.Value, label = s.Label }));
     }
 
     public async Task<IActionResult> Appointments(string status = "all")
@@ -516,7 +635,7 @@ public class DoctorController : Controller
         }
 
         var user = await _userManager.GetUserAsync(User);
-        var appointment = await _appointmentService.BookAsync(new BookAppointmentRequest
+        var result = await _appointmentService.BookAsync(new BookAppointmentRequest
         {
             PatientId = model.PatientId,
             DoctorId = model.DoctorId,
@@ -526,9 +645,16 @@ public class DoctorController : Controller
             CreatedBy = user?.Id ?? "system"
         });
 
-        if (appointment == null)
+        if (result.DoctorNotFound)
         {
             ModelState.AddModelError(string.Empty, "Selected doctor not found.");
+            await _appointmentService.PopulateReferredBookingNamesAsync(model);
+            return View(referredView, model);
+        }
+
+        if (result.InvalidSlot)
+        {
+            ModelState.AddModelError(string.Empty, result.ErrorMessage ?? "The selected time slot is not available.");
             await _appointmentService.PopulateReferredBookingNamesAsync(model);
             return View(referredView, model);
         }

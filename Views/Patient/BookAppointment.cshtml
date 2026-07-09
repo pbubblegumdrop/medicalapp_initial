@@ -21,7 +21,7 @@
                     <h4>Step 1: Select Doctor</h4>
                     <div class="form-group">
                         <label asp-for="DoctorId"></label>
-                        <select asp-for="DoctorId" asp-items="Model.Doctors" class="form-control">
+                        <select asp-for="DoctorId" asp-items="Model.Doctors" class="form-control" id="DoctorId">
                             <option value="">-- Select a Doctor --</option>
                         </select>
                         <span asp-validation-for="DoctorId" class="text-danger"></span>
@@ -31,17 +31,12 @@
                 <!-- Step 2: Select Date & Time -->
                 <div class="form-step">
                     <h4>Step 2: Select Date & Time</h4>
-                    <div class="form-group">
-                        <label asp-for="AppointmentDate"></label>
-                        <input asp-for="AppointmentDate" class="form-control" type="datetime-local" />
-                        <span asp-validation-for="AppointmentDate" class="text-danger"></span>
-                        <small class="form-text text-muted">Please select a date and time (8:00 AM - 8:00 PM).</small>
-                    </div>
+                    @await Html.PartialAsync("Appointments/_BookingSlotPicker")
                 </div>
 
-                <!-- Step 2: Select Appointment Type -->
+                <!-- Step 3: Appointment Type -->
                 <div class="form-step">
-                    <h4>Step 2: Appointment Type</h4>
+                    <h4>Step 3: Appointment Type</h4>
                     <div class="form-group">
                         <label asp-for="Type"></label>
                         <select asp-for="Type" class="form-control">
@@ -69,25 +64,6 @@
                     </div>
                 </div>
 
-                <!-- Summary -->
-                <div class="form-step summary">
-                    <h4>Appointment Summary</h4>
-                    <div class="summary-grid">
-                        <div class="summary-item">
-                            <span class="summary-label">Consultation Fee:</span>
-                            <span class="summary-value">RM <span id="feeDisplay">0.00</span></span>
-                        </div>
-                        <div class="summary-item">
-                            <span class="summary-label">Tax (6%):</span>
-                            <span class="summary-value">RM <span id="taxDisplay">0.00</span></span>
-                        </div>
-                        <div class="summary-item total">
-                            <span class="summary-label">Total Amount:</span>
-                            <span class="summary-value">RM <span id="totalDisplay">0.00</span></span>
-                        </div>
-                    </div>
-                </div>
-
                 <div class="form-actions">
                     <button type="submit" class="btn btn-primary btn-lg">
                         <i class="fas fa-check-circle"></i> Confirm Booking
@@ -98,3 +74,17 @@
         </div>
     </div>
 </div>
+
+@section Scripts {
+    <script src="~/js/booking-slots.js" asp-append-version="true"></script>
+    <script>
+        initBookingSlots({
+            slotsUrl: '@Url.Action("GetAvailableSlots", "Patient")',
+            doctorSelector: '#DoctorId',
+            dateSelector: '#bookingDate',
+            slotSelector: '#bookingTimeSlot',
+            hiddenSelector: '#appointmentDateTime',
+            hintSelector: '#bookingSlotHint'
+        });
+    </script>
+}
