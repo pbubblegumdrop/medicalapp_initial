@@ -485,6 +485,39 @@ namespace medicalapp.Data
                     Console.WriteLine($"✅ {newInvoices.Count} invoices seeded successfully!");
                 }
             }
+
+
+            // Seed Insurance Providers
+            var insuranceProviders = new[]
+            {
+                "AIA",
+                "Great Eastern",
+                "Prudential",
+                "Takaful",
+                "Allianz",
+                "Zurich",
+                "AXA",
+                "Tokio Marine"
+            };
+
+            foreach (var provider in insuranceProviders)
+            {
+                var existing = await context.InsuranceProviders
+                    .FirstOrDefaultAsync(p => p.Name == provider);
+
+                if (existing == null)
+                {
+                    context.InsuranceProviders.Add(new InsuranceProvider
+                    {
+                        Name = provider,
+                        Code = provider.Substring(0, 2).ToUpper(),
+                        IsActive = true,
+                        CreatedAt = DateTime.Now
+                    });
+                }
+            }
+
+            await context.SaveChangesAsync();
             
         }
 

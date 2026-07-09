@@ -7,6 +7,9 @@
 
 <div class="patient-container">
     <div class="container">
+
+
+        
         <h2>Welcome back, @Model.FullName! 👋</h2>
         <p class="text-muted">Here's a quick overview of your health journey</p>
 
@@ -91,6 +94,38 @@
                 <p class="empty-state">No upcoming appointments. <a href="@Url.Action("BookAppointment")">Book one now!</a></p>
             }
         </div>
+
+
+
+        @* <!-- Medical Records -->
+        <div class="section">
+            <h3>📋 My Medical Records</h3>
+            @if (Model.MedicalRecords != null && Model.MedicalRecords.Any())
+            {
+                <div class="records-list">
+                    @foreach (var record in Model.MedicalRecords)
+                    {
+                        <div class="record-card">
+                            <div class="record-info">
+                                <span class="record-title">@record.Title</span>
+                                <span class="record-type">@record.RecordType</span>
+                                <span class="record-date">@record.RecordDate.ToString("dd MMM yyyy")</span>
+                            </div>
+                            @if (!string.IsNullOrEmpty(record.FileUrl))
+                            {
+                                <a href="@record.FileUrl" target="_blank" class="btn btn-sm btn-outline">View Document</a>
+                            }
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                <p class="empty-state">No medical records found.</p>
+            }
+        </div> *@
+
+
 
         <!-- Active Prescriptions -->
         <div class="section">
@@ -246,5 +281,48 @@
         .btn-sm { padding: 5px 12px; font-size: 0.85rem; }
         .btn-danger { background: #dc3545; color: white; border: none; }
         .btn-danger:hover { background: #c82333; }
-    </style>
-}
+
+        /* Medical Records */
+        .records-list {
+            display: grid;
+            gap: 10px;
+        }
+
+        .record-card {
+            background: white;
+            padding: 12px 18px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .record-info {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .record-title {
+            font-weight: 600;
+            color: #003366;
+        }
+
+        .record-type {
+            color: #0056a7;
+            font-size: 0.9rem;
+        }
+
+        .record-date {
+            color: #666;
+            font-size: 0.85rem;
+        }
+
+    </style>}
+    
+
+

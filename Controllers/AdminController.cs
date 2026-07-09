@@ -205,7 +205,6 @@ namespace medicalapp.Controllers
         // GET: System Settings
         public IActionResult Settings()
         {
-            // You can fetch settings from a Settings table or use default values
             var settings = new SystemSettingsViewModel
             {
                 ClinicName = "MediCloud Hospital",
@@ -223,7 +222,6 @@ namespace medicalapp.Controllers
         {
             if (ModelState.IsValid)
             {
-                // Save settings logic here (you'd need a Settings table)
                 TempData["Success"] = "Settings updated successfully!";
                 return RedirectToAction("Settings");
             }
@@ -248,8 +246,6 @@ namespace medicalapp.Controllers
         {
             if (!string.IsNullOrEmpty(departmentName))
             {
-                // Add logic to create a new department
-                // You can add to a Departments table if you have one
                 TempData["Success"] = $"Department '{departmentName}' added successfully!";
             }
             return RedirectToAction("Departments");
@@ -262,19 +258,16 @@ namespace medicalapp.Controllers
         {
             if (!string.IsNullOrEmpty(departmentName))
             {
-                // Check if any doctors are assigned to this department
                 var hasDoctors = await _context.Doctors.AnyAsync(d => d.Department == departmentName);
                 if (hasDoctors)
                 {
                     TempData["Error"] = $"Cannot delete '{departmentName}' - it has doctors assigned to it.";
                     return RedirectToAction("Departments");
                 }
-                // Delete department logic
                 TempData["Success"] = $"Department '{departmentName}' deleted successfully!";
             }
             return RedirectToAction("Departments");
         }
-
 
         // GET: Create User (Admin)
         public IActionResult CreateUser()
@@ -293,7 +286,6 @@ namespace medicalapp.Controllers
                 return View(model);
             }
 
-            // Check if user already exists
             var existingUser = await _userManager.FindByEmailAsync(model.Email);
             if (existingUser != null)
             {
@@ -301,7 +293,6 @@ namespace medicalapp.Controllers
                 return View(model);
             }
 
-            // Create the user
             var user = new ApplicationUser
             {
                 UserName = model.Email,
@@ -325,10 +316,8 @@ namespace medicalapp.Controllers
                 return View(model);
             }
 
-            // Assign role
             await _userManager.AddToRoleAsync(user, model.Role);
 
-            // If Doctor, create Doctor profile
             if (model.Role == "Doctor")
             {
                 var doctor = new Doctor
@@ -337,7 +326,7 @@ namespace medicalapp.Controllers
                     Specialization = model.Specialization ?? "General",
                     Department = model.Department ?? "General",
                     LicenseNumber = model.LicenseNumber ?? "PENDING",
-                    IsVerified = true, // Admin creates verified doctors
+                    IsVerified = true,
                     VerifiedAt = DateTime.Now,
                     VerifiedBy = User.Identity.Name,
                     ConsultationFee = model.ConsultationFee > 0 ? model.ConsultationFee : 100.00m,
@@ -356,7 +345,176 @@ namespace medicalapp.Controllers
             return RedirectToAction("Users");
         }
 
+        // GET: NCD Dashboard
+        public async Task<IActionResult> NcdDashboard()
+        {
+            var fiveDaysAgo = DateTime.Now.AddDays(-5);
 
+            var highRiskPatients = await _context.Patients
+                .Include(p => p.User)
+                .Where(p => p.IsHighRiskNCD == true)
+                .OrderBy(p => p.User.LastName)
+                .ToListAsync();
+
+            // Calculate overdue status for each patient
+            ViewBag.OverdueCount = highRiskPatients
+                .Count(p => p.LastFollowUpDate == null || p.LastFollowUpDate < fiveDaysAgo);
+
+            return View(highRiskPatients);
+        }
+
+        // POST: Send Follow-up Message to High-Risk Patient
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> SendFollowUp(int patientId)
+        {
+            var patient = await _context.Patients
+                .Include(p => p.User)
+                .FirstOrDefaultAsync(p => p.Id == patientId);
+
+            if (patient == null)
+            {
+                return NotFound();
+            }
+
+            // ✅ Update the last follow-up date
+            patient.LastFollowUpDate = DateTime.Now;
+
+            // ✅ Simulate sending a follow-up message
+            var message = $@"
+                📋 Follow-Up Reminder - MediCloud Hospital
+
+                Dear {patient.User?.FirstName} {patient.User?.LastName},
+
+                We noticed you were diagnosed with a chronic condition.
+                To help you manage your health, we would like to schedule
+                a follow-up appointment.
+
+                Please book an appointment here:
+                https://medicloud.com/book
+
+                Or call us at: 03-1234 5678
+
+                Thank you,
+                MediCloud Hospital
+            ";
+
+            await _context.SaveChangesAsync();
+
+            TempData["Success"] = $"Follow-up message sent to {patient.User?.FirstName} {patient.User?.LastName}!";
+            return RedirectToAction("NcdDashboard");
+        }
+
+        // GET: Insurance Analytics
+        public async Task<IActionResult> InsuranceAnalytics()
+        {
+            // Get all patients with insurance
+            var patients = await _context.Patients
+                .Where(p => !string.IsNullOrEmpty(p.InsuranceProvider))
+                .ToListAsync();
+
+            // Group by insurance provider
+            var insuranceGroups = patients
+                .GroupBy(p => p.InsuranceProvider)
+                .Select(g => new InsuranceAnalyticsViewModel
+                {
+                    Provider = g.Key,
+                    PatientCount = g.Count(),
+                    Percentage = (double)g.Count() / patients.Count * 100
+                })
+                .OrderByDescending(g => g.PatientCount)
+                .ToList();
+
+            var totalPatients = await _context.Patients.CountAsync();
+            var patientsWithInsurance = patients.Count;
+            var patientsWithoutInsurance = totalPatients - patientsWithInsurance;
+
+            ViewBag.TotalPatients = totalPatients;
+            ViewBag.PatientsWithInsurance = patientsWithInsurance;
+            ViewBag.PatientsWithoutInsurance = patientsWithoutInsurance;
+
+            // ✅ NEW: Load insurance providers for the list
+            var allProviders = await _context.InsuranceProviders
+                .OrderBy(p => p.Name)
+                .ToListAsync();
+
+            ViewBag.InsuranceProviders = allProviders;
+
+            // ✅ NEW: Get patient count for each provider
+            var patientCounts = new Dictionary<string, int>();
+            foreach (var provider in allProviders)
+            {
+                var count = await _context.Patients
+                    .CountAsync(p => p.InsuranceProvider == provider.Name);
+                patientCounts[provider.Name] = count;
+            }
+            ViewBag.PatientCounts = patientCounts;
+
+            return View(insuranceGroups);
+        }
+
+        public async Task<IActionResult> InsuranceList()
+        {
+            var providers = await _context.InsuranceProviders
+                .OrderBy(p => p.Name)
+                .ToListAsync();
+
+            var viewModels = new List<InsuranceProviderViewModel>();
+
+            foreach (var provider in providers)
+            {
+                var patientCount = await _context.Patients
+                    .CountAsync(p => p.InsuranceProvider == provider.Name);
+
+                viewModels.Add(new InsuranceProviderViewModel
+                {
+                    Id = provider.Id,
+                    Name = provider.Name,
+                    Code = provider.Code,
+                    IsActive = provider.IsActive,
+                    PatientCount = patientCount,
+                    CreatedAt = provider.CreatedAt
+                });
+            }
+
+            return View(viewModels);
+        }
+
+
+        // POST: Add Insurance Provider
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> AddInsuranceProvider(string name, string code)
+        {
+            if (string.IsNullOrEmpty(name))
+            {
+                TempData["Error"] = "Provider name is required.";
+                return RedirectToAction("InsuranceAnalytics");
+            }
+
+            var existing = await _context.InsuranceProviders
+                .FirstOrDefaultAsync(p => p.Name == name);
+
+            if (existing != null)
+            {
+                TempData["Error"] = $"Provider '{name}' already exists.";
+                return RedirectToAction("InsuranceAnalytics");
+            }
+
+            var provider = new InsuranceProvider
+            {
+                Name = name,
+                Code = code ?? name.Substring(0, 2).ToUpper(),
+                IsActive = true,
+                CreatedAt = DateTime.Now
+            };
+
+            _context.InsuranceProviders.Add(provider);
+            await _context.SaveChangesAsync();
+
+            TempData["Success"] = $"Provider '{name}' added successfully!";
+            return RedirectToAction("InsuranceAnalytics");
+        }
 
 
     }

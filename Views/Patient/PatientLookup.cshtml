@@ -1,0 +1,169 @@
+@model List<medicalapp.Models.Patient>
+
+@{
+    ViewData["Title"] = "Patient Lookup - MediCloud";
+    Layout = "_Layout";
+}
+
+<div class="lookup-container">
+    <div class="container">
+        <h2>🔍 Patient Lookup</h2>
+        <p class="text-muted">Search for patients by name, IC, email, or phone number</p>
+
+        <div class="search-section">
+            <form asp-action="PatientLookup" method="get">
+                <div class="search-form">
+                    <input type="text" name="searchTerm" class="form-control" 
+                           placeholder="Search by name, IC, email, or phone..." 
+                           value="@ViewBag.SearchTerm" />
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-search"></i> Search
+                    </button>
+                    <a href="@Url.Action("PatientLookup")" class="btn btn-outline">Clear</a>
+                </div>
+            </form>
+        </div>
+
+        @if (Model != null && Model.Any())
+        {
+            <div class="patient-list">
+                <div class="patient-header">
+                    <span>Name</span>
+                    <span>IC Number</span>
+                    <span>Phone</span>
+                    <span>Email</span>
+                    <span>Actions</span>
+                </div>
+                @foreach (var patient in Model)
+                {
+                    <div class="patient-item">
+                        <span class="patient-name">@patient.User?.FirstName @patient.User?.LastName</span>
+                        <span class="patient-ic">@patient.User?.ICNumber</span>
+                        <span class="patient-phone">@patient.User?.PhoneNumber</span>
+                        <span class="patient-email">@patient.User?.Email</span>
+                        <span class="patient-actions">
+                            <a href="@Url.Action("PatientDetails", new { id = patient.Id })" class="btn btn-sm btn-primary">
+                                <i class="fas fa-eye"></i> View
+                            </a>
+                            <a href="@Url.Action("UpdatePatient", new { id = patient.Id })" class="btn btn-sm btn-outline">
+                                <i class="fas fa-edit"></i> Edit
+                            </a>
+                            <a href="@Url.Action("BookAppointment", new { patientId = patient.Id })" class="btn btn-sm btn-success">
+                                <i class="fas fa-calendar-plus"></i> Book
+                            </a>
+                        </span>
+                    </div>
+                }
+            </div>
+        }
+        else if (!string.IsNullOrEmpty(ViewBag.SearchTerm))
+        {
+            <div class="empty-state">
+                <i class="fas fa-user-slash"></i>
+                <p>No patients found matching your search.</p>
+            </div>
+        }
+        else
+        {
+            <div class="empty-state">
+                <i class="fas fa-search"></i>
+                <p>Enter a search term to find patients.</p>
+            </div>
+        }
+    </div>
+</div>
+
+@section Styles {
+    <style>
+        .lookup-container { padding: 40px 0; }
+        .lookup-container h2 { color: #003366; margin-bottom: 5px; }
+        .text-muted { color: #666; }
+
+        .search-section {
+            margin: 20px 0 30px;
+        }
+
+        .search-form {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .search-form .form-control {
+            flex: 1;
+            min-width: 250px;
+            padding: 10px 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .search-form .form-control:focus {
+            outline: none;
+            border-color: #0056a7;
+        }
+
+        .patient-list {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            overflow: hidden;
+        }
+
+        .patient-header {
+            display: grid;
+            grid-template-columns: 1.5fr 1.2fr 1.2fr 1.5fr 1.5fr;
+            padding: 12px 20px;
+            background: #f4f6f9;
+            font-weight: 600;
+            color: #003366;
+            border-bottom: 2px solid #e9ecef;
+        }
+
+        .patient-item {
+            display: grid;
+            grid-template-columns: 1.5fr 1.2fr 1.2fr 1.5fr 1.5fr;
+            padding: 12px 20px;
+            border-bottom: 1px solid #f4f6f9;
+            align-items: center;
+        }
+
+        .patient-item:last-child { border-bottom: none; }
+
+        .patient-name { font-weight: 500; color: #003366; }
+        .patient-ic { color: #333; }
+        .patient-phone { color: #333; }
+        .patient-email { color: #333; font-size: 0.9rem; }
+
+        .patient-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .btn-sm { padding: 4px 12px; font-size: 0.8rem; border-radius: 6px; text-decoration: none; }
+        .btn-primary { background: #0056a7; color: white; border: none; }
+        .btn-primary:hover { background: #003d7a; }
+        .btn-outline { background: transparent; color: #0056a7; border: 1px solid #0056a7; }
+        .btn-outline:hover { background: #0056a7; color: white; }
+        .btn-success { background: #28a745; color: white; border: none; }
+        .btn-success:hover { background: #218838; }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .empty-state i { font-size: 3rem; color: #0056a7; margin-bottom: 10px; }
+
+        @@media (max-width: 768px) {
+            .patient-header, .patient-item {
+                grid-template-columns: 1fr 1fr;
+                gap: 8px;
+            }
+        }
+    </style>
+}

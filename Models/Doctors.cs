@@ -22,6 +22,7 @@ namespace medicalapp.Models
         public string? VerifiedBy { get; set; }
 
         // Practice Details
+        [Column(TypeName = "decimal(18,2)")]
         public decimal ConsultationFee { get; set; }
         public int YearsOfExperience { get; set; }
         public string? Bio { get; set; }

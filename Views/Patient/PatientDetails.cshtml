@@ -1,0 +1,141 @@
+@model medicalapp.Models.Patient
+
+@{
+    ViewData["Title"] = "Patient Details - MediCloud";
+    Layout = "_Layout";
+}
+
+<div class="details-container">
+    <div class="container">
+        <h2>👤 Patient Details</h2>
+        <p class="text-muted">View patient information</p>
+
+        <div class="details-card">
+            <div class="details-grid">
+                <div class="detail-item">
+                    <span class="detail-label">Full Name</span>
+                    <span class="detail-value">@Model.User?.FirstName @Model.User?.LastName</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">IC Number</span>
+                    <span class="detail-value">@Model.User?.ICNumber</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Date of Birth</span>
+                    <span class="detail-value">@Model.User?.DateOfBirth.ToString("dd MMM yyyy")</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Gender</span>
+                    <span class="detail-value">@Model.User?.Gender</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Phone</span>
+                    <span class="detail-value">@Model.User?.PhoneNumber</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Email</span>
+                    <span class="detail-value">@Model.User?.Email</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Blood Type</span>
+                    <span class="detail-value">@(string.IsNullOrEmpty(Model.BloodType) ? "Not recorded" : Model.BloodType)</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Allergies</span>
+                    <span class="detail-value">@(string.IsNullOrEmpty(Model.Allergies) ? "None" : Model.Allergies)</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Chronic Conditions</span>
+                    <span class="detail-value">@(string.IsNullOrEmpty(Model.ChronicConditions) ? "None" : Model.ChronicConditions)</span>
+                </div>
+                <div class="detail-item full-width">
+                    <span class="detail-label">Emergency Contact</span>
+                    <span class="detail-value">@Model.EmergencyContactName</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Emergency Phone</span>
+                    <span class="detail-value">@Model.EmergencyContactPhone</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Relationship</span>
+                    <span class="detail-value">@Model.EmergencyContactRelationship</span>
+                </div>
+            </div>
+
+            <div class="action-buttons">
+                <a href="@Url.Action("UpdatePatient", new { id = Model.Id })" class="btn btn-primary">
+                    <i class="fas fa-edit"></i> Edit
+                </a>
+                <a href="@Url.Action("PatientLookup")" class="btn btn-outline">Back to Search</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Styles {
+    <style>
+        .details-container { padding: 40px 0; }
+        .details-container h2 { color: #003366; margin-bottom: 5px; }
+        .text-muted { color: #666; }
+
+        .details-card {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+            max-width: 700px;
+            margin-top: 20px;
+        }
+
+        .details-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px 25px;
+            margin-bottom: 25px;
+        }
+
+        .detail-item.full-width { grid-column: 1 / -1; }
+
+        .detail-label {
+            display: block;
+            font-size: 0.8rem;
+            color: #888;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .detail-value {
+            display: block;
+            font-size: 1rem;
+            color: #003366;
+            font-weight: 500;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.95rem;
+        }
+
+        .btn-primary { background: #0056a7; color: white; }
+        .btn-primary:hover { background: #003d7a; }
+        .btn-outline { background: transparent; color: #0056a7; border: 1px solid #0056a7; }
+        .btn-outline:hover { background: #0056a7; color: white; }
+    </style>
+}

@@ -1,0 +1,203 @@
+@model medicalapp.Models.ViewModels.UpdatePatientDemographicsViewModel
+
+@{
+    ViewData["Title"] = "Update Patient - MediCloud";
+    Layout = "_Layout";
+}
+
+<div class="update-container">
+    <div class="container">
+        <h2>✏️ Update Patient</h2>
+        <p class="text-muted">Update demographic information for the patient</p>
+
+        @if (TempData["Success"] != null)
+        {
+            <div class="alert alert-success">@TempData["Success"]</div>
+        }
+
+        <div class="update-card">
+            <form asp-action="UpdatePatient" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" asp-for="PatientId" />
+
+                <div class="form-section">
+                    <h4>Personal Information</h4>
+                    <div class="form-row">
+                        <div class="form-group half">
+                            <label asp-for="FirstName"></label>
+                            <input asp-for="FirstName" class="form-control" readonly />
+                        </div>
+                        <div class="form-group half">
+                            <label asp-for="LastName"></label>
+                            <input asp-for="LastName" class="form-control" readonly />
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group half">
+                            <label asp-for="ICNumber"></label>
+                            <input asp-for="ICNumber" class="form-control" readonly />
+                        </div>
+                        <div class="form-group half">
+                            <label asp-for="Email"></label>
+                            <input asp-for="Email" class="form-control" readonly />
+                        </div>
+                    </div>
+                    
+
+                    <div class="form-row">
+                        <!-- ✅ Insurance Fields (Receptionist can update) -->
+                        <h4>Insurance Information</h4>
+                        <div class="form-group">
+                            <label asp-for="InsuranceProvider"></label>
+                            <select asp-for="InsuranceProvider" class="form-control">
+                                <option value="">-- Select Insurance Provider --</option>
+                                @foreach (var provider in ViewBag.InsuranceProviders)
+                                {
+                                    <option value="@provider.Name" selected="@(provider.Name == Model.InsuranceProvider)">
+                                        @provider.Name
+                                    </option>
+                                }
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Insurance Policy Number</label>
+                            <input asp-for="InsurancePolicyNumber" class="form-control" />
+                        </div>
+
+                        <div class="form-group">
+                            <label>Insurance Expiry Date</label>
+                            <input asp-for="InsuranceExpiryDate" class="form-control" type="date" />
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group half">
+                            <label asp-for="PhoneNumber"></label>
+                            <input asp-for="PhoneNumber" class="form-control" />
+                        </div>
+                        @* <div class="form-group half">
+                            <label asp-for="Address"></label>
+                            <input asp-for="Address" class="form-control" />
+                        </div> *@
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h4>Emergency Contact</h4>
+                    <div class="form-row">
+                        <div class="form-group half">
+                            <label asp-for="EmergencyContactName"></label>
+                            <input asp-for="EmergencyContactName" class="form-control" />
+                        </div>
+                        <div class="form-group half">
+                            <label asp-for="EmergencyContactPhone"></label>
+                            <input asp-for="EmergencyContactPhone" class="form-control" />
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label asp-for="EmergencyContactRelationship"></label>
+                        <input asp-for="EmergencyContactRelationship" class="form-control" />
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save"></i> Save Changes
+                    </button>
+                    <a href="@Url.Action("PatientLookup")" class="btn btn-outline">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Styles {
+    <style>
+        .update-container { padding: 40px 0; }
+        .update-container h2 { color: #003366; margin-bottom: 5px; }
+        .text-muted { color: #666; }
+
+        .update-card {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+            max-width: 700px;
+            margin-top: 25px;
+        }
+
+        .form-section {
+            margin-bottom: 25px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .form-section:last-child { border-bottom: none; }
+
+        .form-section h4 {
+            color: #003366;
+            margin-bottom: 15px;
+            font-size: 1rem;
+        }
+
+        .form-row {
+            display: flex;
+            gap: 15px;
+        }
+
+        .form-row .half { flex: 1; }
+
+        .form-group { margin-bottom: 15px; }
+
+        .form-control {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: #0056a7;
+        }
+
+        .form-control[readonly] {
+            background: #f4f6f9;
+            color: #666;
+            cursor: not-allowed;
+        }
+
+        .form-actions {
+            margin-top: 20px;
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 10px 24px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary { background: #0056a7; color: white; }
+        .btn-primary:hover { background: #003d7a; }
+        .btn-outline { background: transparent; color: #0056a7; border: 1px solid #0056a7; }
+        .btn-outline:hover { background: #0056a7; color: white; }
+
+        .alert {
+            padding: 12px 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        .alert-success { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+    </style>
+}

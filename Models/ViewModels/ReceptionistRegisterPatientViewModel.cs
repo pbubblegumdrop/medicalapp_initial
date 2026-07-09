@@ -36,5 +36,8 @@ namespace medicalapp.Models.ViewModels
         public string EmergencyContactName { get; set; }
         public string EmergencyContactPhone { get; set; }
         public string EmergencyContactRelationship { get; set; }
+        public string? InsuranceProvider { get; set; }
+        public string? InsurancePolicyNumber { get; set; }
+        public DateTime? InsuranceExpiryDate { get; set; }
     }
 }

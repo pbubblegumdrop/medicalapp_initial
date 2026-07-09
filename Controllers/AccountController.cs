@@ -5,6 +5,7 @@ using medicalapp.Models.ViewModels;
 using medicalapp.Data;
 using System.Threading.Tasks;
 using System.Linq;
+using Microsoft.EntityFrameworkCore;
 
 namespace medicalapp.Controllers
 {
@@ -27,14 +28,26 @@ namespace medicalapp.Controllers
             _context = context;
         }
 
+        // [HttpGet]
+        // public IActionResult Register()
+        // {
+        //     return View();
+        // }
+
         [HttpGet]
-        public IActionResult Register()
+        public async Task<IActionResult> Register()
         {
+            // ✅ Load insurance providers for the dropdown
+            ViewBag.InsuranceProviders = await _context.InsuranceProviders
+                .Where(p => p.IsActive)
+                .OrderBy(p => p.Name)
+                .ToListAsync();
+
             return View();
         }
 
+
         [HttpPost]
-        [ValidateAntiForgeryToken]
         public async Task<IActionResult> Register(RegisterViewModel model)
         {
             if (ModelState.IsValid)
@@ -48,35 +61,32 @@ namespace medicalapp.Controllers
                     ICNumber = model.ICNumber,
                     Gender = model.Gender,
                     DateOfBirth = model.DateOfBirth,
-                    ProfileImageUrl = "", // Add this line - empty string instead of null
-                    CreatedAt = DateTime.Now,
-                    IsActive = true
+                    IsActive = true,
+                    CreatedAt = DateTime.Now
                 };
 
                 var result = await _userManager.CreateAsync(user, model.Password);
 
                 if (result.Succeeded)
                 {
-                    // Assign "Patient" role
-                    if (!await _roleManager.RoleExistsAsync("Patient"))
-                    {
-                        await _roleManager.CreateAsync(new IdentityRole("Patient"));
-                    }
                     await _userManager.AddToRoleAsync(user, "Patient");
 
-                    // Create Patient profile
                     var patient = new Patient
                     {
                         UserId = user.Id,
+                        EmergencyContactName = model.EmergencyContactName,
+                        EmergencyContactPhone = model.EmergencyContactPhone,
+                        EmergencyContactRelationship = model.EmergencyContactRelationship,
+                        InsuranceProvider = model.InsuranceProvider,
+                        InsurancePolicyNumber = model.InsurancePolicyNumber,
+                        InsuranceExpiryDate = model.InsuranceExpiryDate,
                         CreatedAt = DateTime.Now
                     };
+
                     _context.Patients.Add(patient);
                     await _context.SaveChangesAsync();
 
-                    // Sign in the user
                     await _signInManager.SignInAsync(user, isPersistent: false);
-
-                    // Redirect to home or patient dashboard
                     return RedirectToAction("Index", "Home");
                 }
 
@@ -85,8 +95,69 @@ namespace medicalapp.Controllers
                     ModelState.AddModelError(string.Empty, error.Description);
                 }
             }
+
+            // Repopulate insurance providers
+            ViewBag.InsuranceProviders = await _context.InsuranceProviders
+                .Where(p => p.IsActive)
+                .OrderBy(p => p.Name)
+                .ToListAsync();
+
             return View(model);
         }
+        // [HttpPost]
+        // [ValidateAntiForgeryToken]
+        // public async Task<IActionResult> Register(RegisterViewModel model)
+        // {
+        //     if (ModelState.IsValid)
+        //     {
+        //         var user = new ApplicationUser
+        //         {
+        //             UserName = model.Email,
+        //             Email = model.Email,
+        //             FirstName = model.FirstName,
+        //             LastName = model.LastName,
+        //             ICNumber = model.ICNumber,
+        //             Gender = model.Gender,
+        //             DateOfBirth = model.DateOfBirth,
+        //             ProfileImageUrl = "", // Add this line - empty string instead of null
+        //             CreatedAt = DateTime.Now,
+        //             IsActive = true
+        //         };
+
+        //         var result = await _userManager.CreateAsync(user, model.Password);
+
+        //         if (result.Succeeded)
+        //         {
+        //             // Assign "Patient" role
+        //             if (!await _roleManager.RoleExistsAsync("Patient"))
+        //             {
+        //                 await _roleManager.CreateAsync(new IdentityRole("Patient"));
+        //             }
+        //             await _userManager.AddToRoleAsync(user, "Patient");
+
+        //             // Create Patient profile
+        //             var patient = new Patient
+        //             {
+        //                 UserId = user.Id,
+        //                 CreatedAt = DateTime.Now
+        //             };
+        //             _context.Patients.Add(patient);
+        //             await _context.SaveChangesAsync();
+
+        //             // Sign in the user
+        //             await _signInManager.SignInAsync(user, isPersistent: false);
+
+        //             // Redirect to home or patient dashboard
+        //             return RedirectToAction("Index", "Home");
+        //         }
+
+        //         foreach (var error in result.Errors)
+        //         {
+        //             ModelState.AddModelError(string.Empty, error.Description);
+        //         }
+        //     }
+        //     return View(model);
+        // }
 
         [HttpGet]
         public IActionResult Login(string returnUrl = null)

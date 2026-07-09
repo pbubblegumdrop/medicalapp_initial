@@ -19,6 +19,9 @@ namespace medicalapp.Models.ViewModels
 
         [Display(Name = "Symptoms (Optional)")]
         public string? Symptoms { get; set; }
+                
+        [Required]
+        public string Type { get; set; } = "In-Person";
 
         // Display properties - make them nullable or give default values
         public string? DoctorName { get; set; }

@@ -37,6 +37,28 @@
                             {
                                 <p><strong>Notes:</strong> @referral.Notes</p>
                             }
+
+                            <!-- ✅ NEW: Consent Status -->
+                            @if (referral.RequiresConsent)
+                            {
+                                <div class="consent-status">
+                                    @if (referral.PatientConsent?.Status == "Signed")
+                                    {
+                                        <span class="badge badge-success">✅ Consent Signed</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge badge-warning">⏳ Consent Pending</span>
+                                        <form asp-action="RequestConsent" method="post" style="display:inline;">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="referralId" value="@referral.Id" />
+                                            <button type="submit" class="btn btn-sm btn-primary">
+                                                <i class="fas fa-envelope"></i> Request Consent
+                                            </button>
+                                        </form>
+                                    }
+                                </div>
+                            }
                         </div>
 
                         <div class="referral-actions">
@@ -126,6 +148,27 @@
 
         .referral-body p { margin: 5px 0; }
 
+        /* ✅ NEW: Consent Status Styles */
+        .consent-status {
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px dashed #ddd;
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .badge-success { background: #28a745; color: white; }
+        .badge-warning { background: #ffc107; color: #856404; }
+
         .referral-actions {
             display: flex;
             gap: 10px;
@@ -151,6 +194,9 @@
         .btn-danger:hover { background: #c82333; }
         .btn-primary { background: #0056a7; color: white; }
         .btn-primary:hover { background: #003d7a; }
+        .btn-outline { background: transparent; color: #0056a7; border: 1px solid #0056a7; }
+        .btn-outline:hover { background: #0056a7; color: white; }
+        .btn-sm { padding: 4px 10px; font-size: 0.8rem; }
 
         .empty-state {
             text-align: center;

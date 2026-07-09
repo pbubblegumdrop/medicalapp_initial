@@ -58,8 +58,11 @@ namespace medicalapp.Models
         public bool IsSensitive { get; set; } = false; // Level 3 (HIV, Psych, Most Sensitive)
         public bool IsReferralOnly { get; set; } = false; // Level 2 (ADHD, X-Rays)
 
-
+        public string? PrivateNotes { get; set; }
         public Invoice? Invoice { get; set; }
+
+        public string? PrivateFileUrl { get; set; } // Level 4 file attachment
+        public string? PrivateFileName { get; set; }
     }
 
 }

@@ -42,6 +42,16 @@
                 </div>
 
                 <div class="form-group">
+                    <label asp-for="Type"></label>
+                    <select asp-for="Type" class="form-control">
+                        <option value="In-Person">In-Person (Clinic Visit)</option>
+                        <option value="Telehealth">Telehealth (Video Consultation)</option>
+                        <option value="Follow-up">Follow-up</option>
+                    </select>
+                    <span asp-validation-for="Type" class="text-danger"></span>
+                </div>
+
+                <div class="form-group">
                     <label asp-for="ReasonForVisit"></label>
                     <input asp-for="ReasonForVisit" class="form-control" placeholder="E.g., Chest pain, follow-up" />
                     <span asp-validation-for="ReasonForVisit" class="text-danger"></span>

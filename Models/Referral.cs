@@ -36,5 +36,10 @@ namespace medicalapp.Models
         public DateTime CreatedAt { get; set; } = DateTime.Now;
         public DateTime? ResponseAt { get; set; }
         public string? Notes { get; set; } // Optional notes from the receiving doctor
+
+        public bool RequiresConsent { get; set; } = false;
+        public int? PatientConsentId { get; set; }
+        [ForeignKey("PatientConsentId")]
+        public PatientConsent? PatientConsent { get; set; }
     }
 }

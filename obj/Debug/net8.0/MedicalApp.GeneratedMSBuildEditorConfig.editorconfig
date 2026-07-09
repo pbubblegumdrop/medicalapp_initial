@@ -44,6 +44,14 @@ build_metadata.AdditionalFiles.CssScope =
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWRtaW5cRGVwYXJ0bWVudHMuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
+[C:/DOCUMENT_OFFLINE/SEM5/CLOUD/cloud_asg/MedicalApp/Views/Admin/InsuranceAnalytics.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWRtaW5cSW5zdXJhbmNlQW5hbHl0aWNzLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/DOCUMENT_OFFLINE/SEM5/CLOUD/cloud_asg/MedicalApp/Views/Admin/NcdDashboard.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWRtaW5cTmNkRGFzaGJvYXJkLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
 [C:/DOCUMENT_OFFLINE/SEM5/CLOUD/cloud_asg/MedicalApp/Views/Admin/PendingDoctors.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWRtaW5cUGVuZGluZ0RvY3RvcnMuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
@@ -74,6 +82,10 @@ build_metadata.AdditionalFiles.CssScope =
 
 [C:/DOCUMENT_OFFLINE/SEM5/CLOUD/cloud_asg/MedicalApp/Views/Doctor/GenerateReport.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcRG9jdG9yXEdlbmVyYXRlUmVwb3J0LmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/DOCUMENT_OFFLINE/SEM5/CLOUD/cloud_asg/MedicalApp/Views/Doctor/MyPatients.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcRG9jdG9yXE15UGF0aWVudHMuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
 [C:/DOCUMENT_OFFLINE/SEM5/CLOUD/cloud_asg/MedicalApp/Views/Doctor/MyReferrals.cshtml]
@@ -132,6 +144,10 @@ build_metadata.AdditionalFiles.CssScope =
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSW52b2ljZVxNeUludm9pY2VzLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
+[C:/DOCUMENT_OFFLINE/SEM5/CLOUD/cloud_asg/MedicalApp/Views/Patient/AppointmentDetails.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUGF0aWVudFxBcHBvaW50bWVudERldGFpbHMuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
 [C:/DOCUMENT_OFFLINE/SEM5/CLOUD/cloud_asg/MedicalApp/Views/Patient/Appointments.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUGF0aWVudFxBcHBvaW50bWVudHMuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
@@ -144,12 +160,24 @@ build_metadata.AdditionalFiles.CssScope =
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUGF0aWVudFxEYXNoYm9hcmQuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
+[C:/DOCUMENT_OFFLINE/SEM5/CLOUD/cloud_asg/MedicalApp/Views/Patient/PatientDetails.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUGF0aWVudFxQYXRpZW50RGV0YWlscy5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/DOCUMENT_OFFLINE/SEM5/CLOUD/cloud_asg/MedicalApp/Views/Patient/PatientLookup.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUGF0aWVudFxQYXRpZW50TG9va3VwLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
 [C:/DOCUMENT_OFFLINE/SEM5/CLOUD/cloud_asg/MedicalApp/Views/Patient/Profile.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUGF0aWVudFxQcm9maWxlLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
 [C:/DOCUMENT_OFFLINE/SEM5/CLOUD/cloud_asg/MedicalApp/Views/Patient/RequestMedicalReport.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUGF0aWVudFxSZXF1ZXN0TWVkaWNhbFJlcG9ydC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/DOCUMENT_OFFLINE/SEM5/CLOUD/cloud_asg/MedicalApp/Views/Patient/RescheduleAppointment.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUGF0aWVudFxSZXNjaGVkdWxlQXBwb2ludG1lbnQuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
 [C:/DOCUMENT_OFFLINE/SEM5/CLOUD/cloud_asg/MedicalApp/Views/Receptionist/AllAppointments.cshtml]
@@ -176,12 +204,36 @@ build_metadata.AdditionalFiles.CssScope =
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUmVjZXB0aW9uaXN0XERhc2hib2FyZC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
+[C:/DOCUMENT_OFFLINE/SEM5/CLOUD/cloud_asg/MedicalApp/Views/Receptionist/InvoiceDetails.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUmVjZXB0aW9uaXN0XEludm9pY2VEZXRhaWxzLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/DOCUMENT_OFFLINE/SEM5/CLOUD/cloud_asg/MedicalApp/Views/Receptionist/Invoices.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUmVjZXB0aW9uaXN0XEludm9pY2VzLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/DOCUMENT_OFFLINE/SEM5/CLOUD/cloud_asg/MedicalApp/Views/Receptionist/PatientConsent.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUmVjZXB0aW9uaXN0XFBhdGllbnRDb25zZW50LmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/DOCUMENT_OFFLINE/SEM5/CLOUD/cloud_asg/MedicalApp/Views/Receptionist/PatientDetails.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUmVjZXB0aW9uaXN0XFBhdGllbnREZXRhaWxzLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/DOCUMENT_OFFLINE/SEM5/CLOUD/cloud_asg/MedicalApp/Views/Receptionist/PatientLookup.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUmVjZXB0aW9uaXN0XFBhdGllbnRMb29rdXAuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
 [C:/DOCUMENT_OFFLINE/SEM5/CLOUD/cloud_asg/MedicalApp/Views/Receptionist/RegisterPatient.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUmVjZXB0aW9uaXN0XFJlZ2lzdGVyUGF0aWVudC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
 [C:/DOCUMENT_OFFLINE/SEM5/CLOUD/cloud_asg/MedicalApp/Views/Receptionist/RescheduleAppointment.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUmVjZXB0aW9uaXN0XFJlc2NoZWR1bGVBcHBvaW50bWVudC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/DOCUMENT_OFFLINE/SEM5/CLOUD/cloud_asg/MedicalApp/Views/Receptionist/UpdatePatient.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUmVjZXB0aW9uaXN0XFVwZGF0ZVBhdGllbnQuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
 [C:/DOCUMENT_OFFLINE/SEM5/CLOUD/cloud_asg/MedicalApp/Views/Shared/Error.cshtml]

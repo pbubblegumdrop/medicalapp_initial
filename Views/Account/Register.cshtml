@@ -68,6 +68,50 @@
                     <span asp-validation-for="ConfirmPassword" class="text-danger"></span>
                 </div>
 
+
+
+                <!-- Emergency Contact -->
+                <div class="form-section">
+                    <h4>Emergency Contact</h4>
+                    <div class="form-group">
+                        <label asp-for="EmergencyContactName"></label>
+                        <input asp-for="EmergencyContactName" class="form-control" placeholder="Emergency contact name" />
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group half">
+                            <label asp-for="EmergencyContactPhone"></label>
+                            <input asp-for="EmergencyContactPhone" class="form-control" placeholder="Phone number" />
+                        </div>
+                        <div class="form-group half">
+                            <label asp-for="EmergencyContactRelationship"></label>
+                            <input asp-for="EmergencyContactRelationship" class="form-control" placeholder="Relationship" />
+                        </div>
+                    </div>
+                </div>
+
+
+                <div class="form-section">
+                    <h4>Insurance Information</h4>
+                    <div class="form-group">
+                        <label>Insurance Provider</label>
+                        <select name="InsuranceProvider" class="form-control">
+                            <option value="">-- Select Insurance Provider --</option>
+                            @foreach (var provider in ViewBag.InsuranceProviders)
+                            {
+                                <option value="@provider.Name">@provider.Name</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Insurance Policy Number</label>
+                        <input type="text" name="InsurancePolicyNumber" class="form-control" placeholder="e.g., AIA-123456" />
+                    </div>
+                    <div class="form-group">
+                        <label>Insurance Expiry Date</label>
+                        <input type="date" name="InsuranceExpiryDate" class="form-control" />
+                    </div>
+                </div>
+
                 <button type="submit" class="btn btn-primary btn-block">Register</button>
             </form>
 

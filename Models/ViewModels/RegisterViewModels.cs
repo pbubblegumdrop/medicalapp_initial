@@ -40,5 +40,26 @@ namespace medicalapp.Models.ViewModels
         [Display(Name = "Confirm password")]
         [Compare("Password", ErrorMessage = "The password and confirmation password do not match.")]
         public string ConfirmPassword { get; set; }
+
+        // ✅ NEW: Emergency Contact Fields
+        [Display(Name = "Emergency Contact Name")]
+        public string? EmergencyContactName { get; set; }
+
+        [Display(Name = "Emergency Contact Phone")]
+        public string? EmergencyContactPhone { get; set; }
+
+        [Display(Name = "Emergency Contact Relationship")]
+        public string? EmergencyContactRelationship { get; set; }
+
+        // ✅ NEW: Insurance Fields
+        [Display(Name = "Insurance Provider")]
+        public string? InsuranceProvider { get; set; }
+
+        [Display(Name = "Insurance Policy Number")]
+        public string? InsurancePolicyNumber { get; set; }
+
+        [Display(Name = "Insurance Expiry Date")]
+        [DataType(DataType.Date)]
+        public DateTime? InsuranceExpiryDate { get; set; }
     }
 }

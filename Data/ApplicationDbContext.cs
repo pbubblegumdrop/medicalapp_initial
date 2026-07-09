@@ -11,7 +11,7 @@ namespace medicalapp.Data
             : base(options)
         {
         }
-
+        public DbSet<PatientConsent> PatientConsents { get; set; }
         public DbSet<Patient> Patients { get; set; }
         public DbSet<Doctor> Doctors { get; set; }
         public DbSet<Appointment> Appointments { get; set; }
@@ -20,13 +20,47 @@ namespace medicalapp.Data
         public DbSet<MedicalReportRequest> MedicalReportRequests { get; set; } // NEW
         public DbSet<MedicalRecord> MedicalRecords { get; set; } 
         public DbSet<Invoice> Invoices { get; set; }
-                public DbSet<Referral> Referrals { get; set; }
-        
+        public DbSet<Referral> Referrals { get; set; }
+        public DbSet<InsuranceProvider> InsuranceProviders { get; set; }
+        //public DbSet<ReferralReport> ReferralReports { get; set; }
+        //public DbSet<PatientConsent> PatientConsents { get; set; }
         protected override void OnModelCreating(ModelBuilder builder)
         {
             base.OnModelCreating(builder);
 
             // --- Fix cascade delete conflicts ---
+
+            // ✅ NEW: Fix Referral cascade delete conflicts
+            builder.Entity<Referral>()
+                .HasOne(r => r.Patient)
+                .WithMany(p => p.Referrals)
+                .HasForeignKey(r => r.PatientId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            builder.Entity<Referral>()
+                .HasOne(r => r.FromDoctor)
+                .WithMany()
+                .HasForeignKey(r => r.FromDoctorId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            builder.Entity<Referral>()
+                .HasOne(r => r.ToDoctor)
+                .WithMany()
+                .HasForeignKey(r => r.ToDoctorId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // ✅ NEW: Fix PatientConsent cascade delete
+            builder.Entity<PatientConsent>()
+                .HasOne(c => c.Patient)
+                .WithMany()
+                .HasForeignKey(c => c.PatientId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            builder.Entity<PatientConsent>()
+                .HasOne(c => c.Referral)
+                .WithOne(r => r.PatientConsent)
+                .HasForeignKey<PatientConsent>(c => c.ReferralId)
+                .OnDelete(DeleteBehavior.Restrict);
 
             // Appointment - Patient
             builder.Entity<Appointment>()

@@ -49,6 +49,20 @@
                     </div>
                 </div>
 
+                <!-- Step 2: Select Appointment Type -->
+                <div class="form-step">
+                    <h4>Step 2: Appointment Type</h4>
+                    <div class="form-group">
+                        <label asp-for="Type"></label>
+                        <select asp-for="Type" class="form-control">
+                            <option value="In-Person">In-Person (Clinic Visit)</option>
+                            <option value="Telehealth">Telehealth (Video Consultation)</option>
+                            <option value="Follow-up">Follow-up</option>
+                        </select>
+                        <span asp-validation-for="Type" class="text-danger"></span>
+                    </div>
+                </div>
+
                 <!-- Step 3: Add Details -->
                 <div class="form-step">
                     <h4>Step 3: Tell us about your visit</h4>

@@ -13,5 +13,6 @@ namespace medicalapp.Models
         public bool IsActive { get; set; } = true;    // Has default
         public DateTime CreatedAt { get; set; } = DateTime.Now; // Has default
         public DateTime? LastLoginAt { get; set; }     // Nullable
+        public string? Address { get; set; }
     }
 }

@@ -193,6 +193,9 @@ namespace MedicalApp.Migrations
                     b.Property<int>("AccessFailedCount")
                         .HasColumnType("int");
 
+                    b.Property<string>("Address")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("ConcurrencyStamp")
                         .IsConcurrencyToken()
                         .HasColumnType("nvarchar(max)");
@@ -349,6 +352,15 @@ namespace MedicalApp.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("PrivateFileName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("PrivateFileUrl")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("PrivateNotes")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("ReasonForVisit")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -456,6 +468,38 @@ namespace MedicalApp.Migrations
                     b.HasIndex("UserId");
 
                     b.ToTable("Doctors");
+                });
+
+            modelBuilder.Entity("medicalapp.Models.InsuranceProvider", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Code")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ContactPhone")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Email")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("InsuranceProviders");
                 });
 
             modelBuilder.Entity("medicalapp.Models.Invoice", b =>
@@ -675,6 +719,9 @@ namespace MedicalApp.Migrations
                     b.Property<string>("ChronicConditions")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("Conditions")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
 
@@ -696,10 +743,28 @@ namespace MedicalApp.Migrations
                     b.Property<string>("FamilyHistory")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<DateTime?>("InsuranceExpiryDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("InsurancePolicyNumber")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("InsuranceProvider")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsHighRiskNCD")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("LastFollowUpDate")
+                        .HasColumnType("datetime2");
+
                     b.Property<string>("PastSurgeries")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("SocialHistory")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SpecialNotes")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<DateTime?>("UpdatedAt")
@@ -717,6 +782,50 @@ namespace MedicalApp.Migrations
                     b.HasIndex("UserId");
 
                     b.ToTable("Patients");
+                });
+
+            modelBuilder.Entity("medicalapp.Models.PatientConsent", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("ConsentType")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("PatientId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ReferralId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("SignatureMethod")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SignedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("SignedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PatientId");
+
+                    b.HasIndex("ReferralId")
+                        .IsUnique();
+
+                    b.ToTable("PatientConsents");
                 });
 
             modelBuilder.Entity("medicalapp.Models.Prescription", b =>
@@ -803,12 +912,18 @@ namespace MedicalApp.Migrations
                     b.Property<string>("Notes")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<int?>("PatientConsentId")
+                        .HasColumnType("int");
+
                     b.Property<int>("PatientId")
                         .HasColumnType("int");
 
                     b.Property<string>("Reason")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("RequiresConsent")
+                        .HasColumnType("bit");
 
                     b.Property<DateTime?>("ResponseAt")
                         .HasColumnType("datetime2");
@@ -1024,6 +1139,25 @@ namespace MedicalApp.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("medicalapp.Models.PatientConsent", b =>
+                {
+                    b.HasOne("medicalapp.Models.Patient", "Patient")
+                        .WithMany()
+                        .HasForeignKey("PatientId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("medicalapp.Models.Referral", "Referral")
+                        .WithOne("PatientConsent")
+                        .HasForeignKey("medicalapp.Models.PatientConsent", "ReferralId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Patient");
+
+                    b.Navigation("Referral");
+                });
+
             modelBuilder.Entity("medicalapp.Models.Prescription", b =>
                 {
                     b.HasOne("medicalapp.Models.Appointment", "Appointment")
@@ -1118,6 +1252,11 @@ namespace MedicalApp.Migrations
                     b.Navigation("Prescriptions");
 
                     b.Navigation("Referrals");
+                });
+
+            modelBuilder.Entity("medicalapp.Models.Referral", b =>
+                {
+                    b.Navigation("PatientConsent");
                 });
 #pragma warning restore 612, 618
         }

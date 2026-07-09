@@ -40,9 +40,28 @@
                             <span class="status-badge @appt.Status.ToLower()">@appt.Status</span>
                         </div>
                         <div class="appointment-actions">
-                            <a href="@Url.Action("AppointmentDetails", new { id = appt.Id })" class="btn btn-sm btn-outline">
-                                <i class="fas fa-eye"></i> View
-                            </a>
+                            @if (appt.Status == "Completed")
+                            {
+                                var invoice = appt.Invoice;
+                                if (invoice != null)
+                                {
+                                    <a href="@Url.Action("InvoiceDetails", "Receptionist", new { id = invoice.Id })" class="btn btn-sm btn-success">
+                                        <i class="fas fa-file-invoice"></i> Invoice
+                                    </a>
+                                }
+                                else
+                                {
+                                    <span class="btn btn-sm btn-secondary" style="cursor: not-allowed; opacity: 0.6;">
+                                        <i class="fas fa-spinner"></i> Generating...
+                                    </span>
+                                }
+                            }
+                            else
+                            {
+                                <a href="@Url.Action("AppointmentDetails", "Receptionist", new { id = appt.Id })" class="btn btn-sm btn-outline">
+                                    <i class="fas fa-eye"></i> View
+                                </a>
+                            }
                         </div>
                     </div>
                 }

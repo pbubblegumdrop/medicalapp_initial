@@ -310,6 +310,15 @@ namespace medicalapp.Controllers
                 IsWritingDoctor = patient.Appointments.Any(a => a.DoctorId == doctor.Id)
             };
 
+            foreach (var appt in viewModel.Appointments)
+            {
+                if (appt.DoctorId != doctor.Id)
+                {
+                    appt.PrivateNotes = null; // Only the writing doctor can see Level 4 data
+                }
+            }
+
+
             // Pass the access level to the view
             ViewBag.HasActiveReferral = hasActiveReferral;
 
@@ -341,45 +350,434 @@ namespace medicalapp.Controllers
             appointment.UpdatedAt = DateTime.Now;
             appointment.UpdatedBy = user.Id;
 
+
+        // ✅ NEW: Auto-generate invoice if one doesn't already exist
+            var existingInvoice = await _context.Invoices
+                .FirstOrDefaultAsync(i => i.AppointmentId == appointment.Id);
+
+            if (existingInvoice == null)
+            {
+                var invoiceCount = await _context.Invoices.CountAsync() + 1;
+                var invoiceNumber = $"INV-{DateTime.Now.Year}-{invoiceCount.ToString("D4")}";
+
+                var invoice = new Invoice
+                {
+                    AppointmentId = appointment.Id,
+                    PatientId = appointment.PatientId,
+                    InvoiceNumber = invoiceNumber,
+                    IssueDate = DateTime.Now,
+                    DueDate = DateTime.Now.AddDays(14),
+                    SubTotal = appointment.ConsultationFee,
+                    TaxAmount = appointment.TaxAmount,
+                    TotalAmount = appointment.TotalAmount,
+                    Status = "Unpaid",
+                    CreatedAt = DateTime.Now,
+                    CreatedBy = user.Id,
+                    Notes = $"Consultation with Dr. {doctor.User.FirstName} {doctor.User.LastName}"
+                };
+
+                _context.Invoices.Add(invoice);
+            }
+
+
             await _context.SaveChangesAsync();
 
             TempData["Success"] = "Appointment marked as completed.";
             return RedirectToAction("AppointmentDetails", new { id = id });
         }
 
-    // POST: Update Clinical Notes
+        // [HttpPost]
+        // [ValidateAntiForgeryToken]
+        // public async Task<IActionResult> UpdateClinicalNotes(int id, string diagnosis, string treatmentPlan, string clinicalNotes, string privateNotes)
+        // {
+        //     var user = await _userManager.GetUserAsync(User);
+        //     var doctor = await _context.Doctors.FirstOrDefaultAsync(d => d.UserId == user.Id);
+
+        //     if (doctor == null)
+        //     {
+        //         return RedirectToAction("Index", "Home");
+        //     }
+
+        //     // ✅ FIX: Include Patient when loading the appointment
+        //     var appointment = await _context.Appointments
+        //         .Include(a => a.Patient) // ← THIS IS THE CRITICAL FIX
+        //         .FirstOrDefaultAsync(a => a.Id == id && a.DoctorId == doctor.Id);
+
+        //     if (appointment == null)
+        //     {
+        //         return NotFound();
+        //     }
+
+        //     // Update clinical notes
+        //     appointment.Diagnosis = diagnosis ?? string.Empty;
+        //     appointment.TreatmentPlan = treatmentPlan ?? string.Empty;
+        //     appointment.ClinicalNotes = clinicalNotes ?? string.Empty;
+        //     appointment.PrivateNotes = privateNotes ?? string.Empty;
+        //     appointment.UpdatedAt = DateTime.Now;
+        //     appointment.UpdatedBy = user.Id;
+
+        //     // Mark Level 2 and Level 3 data
+        //     var sensitiveKeywords = new[] { "HIV", "AIDS", "Psych", "Mental", "Depression", "Anxiety", "Schizophrenia" };
+        //     if (sensitiveKeywords.Any(keyword => diagnosis.Contains(keyword, StringComparison.OrdinalIgnoreCase)))
+        //     {
+        //         appointment.IsSensitive = true;
+        //         appointment.IsReferralOnly = true;
+        //     }
+        //     else if (diagnosis.Contains("ADHD", StringComparison.OrdinalIgnoreCase) ||
+        //             diagnosis.Contains("X-Ray", StringComparison.OrdinalIgnoreCase) ||
+        //             diagnosis.Contains("MRI", StringComparison.OrdinalIgnoreCase) ||
+        //             diagnosis.Contains("Blood Test", StringComparison.OrdinalIgnoreCase) ||
+        //             diagnosis.Contains("Lab Result", StringComparison.OrdinalIgnoreCase))
+        //     {
+        //         appointment.IsReferralOnly = true;
+        //     }
+
+        //     // =============================================
+        //     // ✅ NCD RISK DETECTION
+        //     // =============================================
+        //     // Now patient is NOT null because we included it
+        //     var patient = appointment.Patient;
+        //     bool isHighRisk = false;
+
+        //     // Check for diabetes diagnosis
+        //     if (diagnosis.Contains("Diabetes", StringComparison.OrdinalIgnoreCase) ||
+        //         diagnosis.Contains("Type 2", StringComparison.OrdinalIgnoreCase))
+        //     {
+        //         isHighRisk = true;
+        //         Console.WriteLine($"✅ High Risk detected: Diabetes");
+        //     }
+
+        //     // Check for hypertension / high blood pressure
+        //     if (diagnosis.Contains("Hypertension", StringComparison.OrdinalIgnoreCase) ||
+        //         diagnosis.Contains("High Blood Pressure", StringComparison.OrdinalIgnoreCase))
+        //     {
+        //         isHighRisk = true;
+        //         Console.WriteLine($"✅ High Risk detected: Hypertension");
+        //     }
+
+        //     // If any condition is met, flag the patient as high-risk
+        //     if (isHighRisk)
+        //     {
+        //         patient.IsHighRiskNCD = true;
+        //         Console.WriteLine($"✅ Patient {patient.Id} flagged as high-risk");
+        //     }
+        //     else
+        //     {
+        //         Console.WriteLine($"❌ No high-risk condition detected");
+        //     }
+
+        //     await _context.SaveChangesAsync();
+
+        //     TempData["Success"] = "Clinical notes saved successfully!";
+        //     return RedirectToAction("AppointmentDetails", new { id = id });
+        // }
+
+
+
+
+
+
+        // [HttpPost]
+        // [ValidateAntiForgeryToken]
+        // public async Task<IActionResult> UpdateClinicalNotes(
+        //     int id, 
+        //     string diagnosis, 
+        //     string treatmentPlan, 
+        //     string clinicalNotes, 
+        //     string privateNotes,
+        //     string bloodType,
+        //     string chronicConditions,
+        //     string allergies,
+        //     IFormFile medicalFile,
+        //     string recordTitle,
+        //     string recordType,
+        //     bool isConfidential,
+        //     IFormFile privateFile,
+        //     string conditions,
+        //     string specialNotes)
+        // {
+        //     var user = await _userManager.GetUserAsync(User);
+        //     var doctor = await _context.Doctors.FirstOrDefaultAsync(d => d.UserId == user.Id);
+
+        //     if (doctor == null)
+        //     {
+        //         return RedirectToAction("Index", "Home");
+        //     }
+
+        //     var appointment = await _context.Appointments
+        //         .Include(a => a.Patient) // ✅ Include Patient
+        //         .FirstOrDefaultAsync(a => a.Id == id && a.DoctorId == doctor.Id);
+
+        //     if (appointment == null)
+        //     {
+        //         return NotFound();
+        //     }
+
+        //     // Update clinical notes
+        //     appointment.Diagnosis = diagnosis ?? string.Empty;
+        //     appointment.TreatmentPlan = treatmentPlan ?? string.Empty;
+        //     appointment.ClinicalNotes = clinicalNotes ?? string.Empty;
+        //     appointment.PrivateNotes = privateNotes ?? string.Empty;
+        //     appointment.UpdatedAt = DateTime.Now;
+        //     appointment.UpdatedBy = user.Id;
+
+        //     // ✅ Update Patient Medical Profile
+        //     if (appointment.Patient != null)
+        //     {
+        //         appointment.Patient.BloodType = bloodType;
+        //         appointment.Patient.ChronicConditions = chronicConditions;
+        //         appointment.Patient.Allergies = allergies;
+        //         appointment.Patient.Conditions = conditions;
+        //         appointment.Patient.SpecialNotes = specialNotes;
+        //     }
+
+        //     // ✅ Save the uploaded file as a MedicalRecord
+        //     if (medicalFile != null && medicalFile.Length > 0)
+        //     {
+        //         var uploadsFolder = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "uploads");
+        //         if (!Directory.Exists(uploadsFolder))
+        //         {
+        //             Directory.CreateDirectory(uploadsFolder);
+        //         }
+
+        //         var fileName = $"{Guid.NewGuid()}_{medicalFile.FileName}";
+        //         var filePath = Path.Combine(uploadsFolder, fileName);
+
+        //         using (var stream = new FileStream(filePath, FileMode.Create))
+        //         {
+        //             await medicalFile.CopyToAsync(stream);
+        //         }
+
+        //         var medicalRecord = new MedicalRecord
+        //         {
+        //             PatientId = appointment.PatientId,
+        //             DoctorId = doctor.Id,
+        //             AppointmentId = appointment.Id,
+        //             RecordType = recordType ?? "Other",
+        //             Title = recordTitle ?? medicalFile.FileName,
+        //             Description = $"Uploaded by Dr. {user.FirstName} {user.LastName}",
+        //             FileName = medicalFile.FileName,
+        //             FileUrl = $"/uploads/{fileName}",
+        //             FileSize = $"{medicalFile.Length / 1024} KB",
+        //             RecordDate = DateTime.Now,
+        //             UploadedAt = DateTime.Now,
+        //             UploadedBy = user.Id,
+        //             Status = "Active",
+        //             IsConfidential = isConfidential
+        //         };
+
+        //         _context.MedicalRecords.Add(medicalRecord);
+        //     }
+
+        //     // ✅ Save private file (Level 4)
+        //     if (privateFile != null && privateFile.Length > 0)
+        //     {
+        //         var uploadsFolder = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "uploads", "private");
+        //         if (!Directory.Exists(uploadsFolder))
+        //         {
+        //             Directory.CreateDirectory(uploadsFolder);
+        //         }
+
+        //         var fileName = $"{Guid.NewGuid()}_{privateFile.FileName}";
+        //         var filePath = Path.Combine(uploadsFolder, fileName);
+
+        //         using (var stream = new FileStream(filePath, FileMode.Create))
+        //         {
+        //             await privateFile.CopyToAsync(stream);
+        //         }
+
+        //         appointment.PrivateFileUrl = $"/uploads/private/{fileName}";
+        //         appointment.PrivateFileName = privateFile.FileName;
+        //     }
+
+        //     // ✅ Mark Level 2 and Level 3 data
+        //     var sensitiveKeywords = new[] { "HIV", "AIDS", "Psych", "Mental", "Depression", "Anxiety", "Schizophrenia" };
+        //     if (sensitiveKeywords.Any(keyword => diagnosis.Contains(keyword, StringComparison.OrdinalIgnoreCase)))
+        //     {
+        //         appointment.IsSensitive = true;
+        //         appointment.IsReferralOnly = true;
+        //     }
+        //     else if (diagnosis.Contains("ADHD", StringComparison.OrdinalIgnoreCase) ||
+        //             diagnosis.Contains("X-Ray", StringComparison.OrdinalIgnoreCase) ||
+        //             diagnosis.Contains("MRI", StringComparison.OrdinalIgnoreCase) ||
+        //             diagnosis.Contains("Blood Test", StringComparison.OrdinalIgnoreCase) ||
+        //             diagnosis.Contains("Lab Result", StringComparison.OrdinalIgnoreCase))
+        //     {
+        //         appointment.IsReferralOnly = true;
+        //     }
+
+        //     // ✅ NCD Risk Detection
+        //     var patient = appointment.Patient;
+        //     bool isHighRisk = false;
+
+        //     if (!string.IsNullOrEmpty(chronicConditions))
+        //     {
+        //         isHighRisk = true;
+        //     }
+
+        //     if (isHighRisk && patient != null)
+        //     {
+        //         patient.IsHighRiskNCD = true;
+        //     }
+
+        //     await _context.SaveChangesAsync();
+
+        //     TempData["Success"] = "Clinical notes and patient profile updated successfully!";
+        //     return RedirectToAction("AppointmentDetails", new { id = id });
+        // }
+
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> UpdateClinicalNotes(int id, string diagnosis, string treatmentPlan, string clinicalNotes)
+    public async Task<IActionResult> UpdateClinicalNotes(
+        int id, 
+        string diagnosis, 
+        string treatmentPlan, 
+        string clinicalNotes, 
+        string privateNotes,
+        string bloodType,               // ✅ NEW
+        string chronicConditions,       // ✅ NEW
+        string allergies,    
+        IFormFile medicalFile,        // ✅ NEW
+        string recordTitle,           // ✅ NEW
+        string recordType,             // ✅ NEW
+        bool isConfidential,
+        IFormFile privateFile, //
+        string conditions,      // ✅ NEW
+        string specialNotes)   // ✅ NEW
+        
     {
         var user = await _userManager.GetUserAsync(User);
         var doctor = await _context.Doctors.FirstOrDefaultAsync(d => d.UserId == user.Id);
-        
+
         if (doctor == null)
         {
             return RedirectToAction("Index", "Home");
         }
-        
+
         var appointment = await _context.Appointments
+            .Include(a => a.Patient) // ✅ Include Patient so we can update the profile
             .FirstOrDefaultAsync(a => a.Id == id && a.DoctorId == doctor.Id);
-        
+
         if (appointment == null)
         {
             return NotFound();
         }
-        
+
+        // Update clinical notes
         appointment.Diagnosis = diagnosis ?? string.Empty;
         appointment.TreatmentPlan = treatmentPlan ?? string.Empty;
         appointment.ClinicalNotes = clinicalNotes ?? string.Empty;
+        appointment.PrivateNotes = privateNotes ?? string.Empty;
         appointment.UpdatedAt = DateTime.Now;
         appointment.UpdatedBy = user.Id;
-        
-        await _context.SaveChangesAsync();
-        
-        TempData["Success"] = "Clinical notes saved successfully!";
-        return RedirectToAction("AppointmentDetails", new { id = id });
-    }
 
+        // ✅ NEW: Update Patient Medical Profile
+        if (appointment.Patient != null)
+        {
+            appointment.Patient.BloodType = bloodType;
+            appointment.Patient.ChronicConditions = chronicConditions;
+            appointment.Patient.Allergies = allergies;
+            appointment.Patient.Conditions = conditions;          // ✅ NEW
+            appointment.Patient.SpecialNotes = specialNotes;}
+
+        // Mark Level 2 and Level 3 data
+        var sensitiveKeywords = new[] { "HIV", "AIDS", "Psych", "Mental", "Depression", "Anxiety", "Schizophrenia" };
+        if (sensitiveKeywords.Any(keyword => diagnosis.Contains(keyword, StringComparison.OrdinalIgnoreCase)))
+        {
+            appointment.IsSensitive = true;
+            appointment.IsReferralOnly = true;
+        }
+        else if (diagnosis.Contains("ADHD", StringComparison.OrdinalIgnoreCase) ||
+                diagnosis.Contains("X-Ray", StringComparison.OrdinalIgnoreCase) ||
+                diagnosis.Contains("MRI", StringComparison.OrdinalIgnoreCase) ||
+                diagnosis.Contains("Blood Test", StringComparison.OrdinalIgnoreCase) ||
+                diagnosis.Contains("Lab Result", StringComparison.OrdinalIgnoreCase))
+        {
+            appointment.IsReferralOnly = true;
+        }
+
+        // NCD Risk Detection
+        var patient = appointment.Patient;
+        bool isHighRisk = false;
+
+        if (diagnosis.Contains("Diabetes", StringComparison.OrdinalIgnoreCase) ||
+            diagnosis.Contains("Type 2", StringComparison.OrdinalIgnoreCase))
+        {
+            isHighRisk = true;
+        }
+
+        if (diagnosis.Contains("Hypertension", StringComparison.OrdinalIgnoreCase) ||
+            diagnosis.Contains("High Blood Pressure", StringComparison.OrdinalIgnoreCase))
+        {
+            isHighRisk = true;
+        }
+
+        if (isHighRisk && patient != null)
+        {
+            patient.IsHighRiskNCD = true;
+        }
+
+
+        if (medicalFile != null && medicalFile.Length > 0)
+        {
+            // For now, save locally (later move to S3)
+            var fileName = $"{Guid.NewGuid()}_{medicalFile.FileName}";
+            var filePath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot/uploads", fileName);
+            
+            using (var stream = new FileStream(filePath, FileMode.Create))
+            {
+                await medicalFile.CopyToAsync(stream);
+            }
+
+            var medicalRecord = new MedicalRecord
+            {
+                PatientId = appointment.PatientId,
+                DoctorId = doctor.Id,
+                AppointmentId = appointment.Id,
+                RecordType = recordType ?? "Other",
+                Title = recordTitle ?? medicalFile.FileName,
+                Description = $"Uploaded by Dr. {user.FirstName} {user.LastName}",
+                FileName = medicalFile.FileName,
+                FileUrl = $"/uploads/{fileName}",
+                FileSize = $"{medicalFile.Length / 1024} KB",
+                RecordDate = DateTime.Now,
+                UploadedAt = DateTime.Now,
+                UploadedBy = user.Id,
+                Status = "Active",
+                IsConfidential = false
+            };
+
+            _context.MedicalRecords.Add(medicalRecord);
+        }
+
+
+        if (privateFile != null && privateFile.Length > 0)
+        {
+            var uploadsFolder = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "uploads", "private");
+            if (!Directory.Exists(uploadsFolder))
+            {
+                Directory.CreateDirectory(uploadsFolder);
+            }
+
+            var fileName = $"{Guid.NewGuid()}_{privateFile.FileName}";
+            var filePath = Path.Combine(uploadsFolder, fileName);
+
+            using (var stream = new FileStream(filePath, FileMode.Create))
+            {
+                await privateFile.CopyToAsync(stream);
+            }
+
+            appointment.PrivateFileUrl = $"/uploads/private/{fileName}";
+            appointment.PrivateFileName = privateFile.FileName;
+        }
+
+
+            await _context.SaveChangesAsync();
+
+            TempData["Success"] = "Clinical notes and patient profile updated successfully!";
+            return RedirectToAction("AppointmentDetails", new { id = id });
+        }
+    
     // =============================================
     // PRESCRIPTIONS
     // =============================================
@@ -454,8 +852,20 @@ namespace medicalapp.Controllers
         return RedirectToAction("AppointmentDetails", new { id = appointmentId });
     }
 
+    [HttpPost]
+    public async Task<IActionResult> RequestConsent(int referralId)
+    {
+        var referral = await _context.Referrals
+            .Include(r => r.PatientConsent)
+            .FirstOrDefaultAsync(r => r.Id == referralId);
 
-    
+        if (referral == null) return NotFound();
+
+        // Simulate sending consent request to patient (email/SMS/portal)
+        TempData["Success"] = $"Consent request sent to {referral.Patient.User.FirstName} {referral.Patient.User.LastName}.";
+
+        return RedirectToAction("MyReferrals");
+    }
 
     // GET: Report Requests (Doctor)
     public async Task<IActionResult> ReportRequests()
@@ -524,6 +934,17 @@ namespace medicalapp.Controllers
             DoctorName = $"Dr. {user.FirstName} {user.LastName}",
             GeneratedDate = DateTime.Now
         };
+
+        // ✅ NEW: Hide PrivateNotes from other doctors
+        foreach (var appt in viewModel.Appointments)
+        {
+            if (appt.DoctorId != doctor.Id)
+            {
+                appt.PrivateNotes = null; // Only the writing doctor can see Level 4 data
+            }
+        }
+
+        // ❌ REMOVED: ViewBag.HasActiveReferral = hasActiveReferral;
         
         return View(viewModel);
     }
@@ -667,74 +1088,96 @@ namespace medicalapp.Controllers
         return View(viewModel);
     }
 
-    // POST: Create Referral
-    [HttpPost]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> CreateReferral(CreateReferralViewModel model)
-    {
-        try
+        // POST: Create Referral
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        [Route("Doctor/CreateReferral")]
+        public async Task<IActionResult> CreateReferral(CreateReferralViewModel model, bool requireConsent = false)
         {
-            Console.WriteLine("🔥🔥🔥 CREATE REFERRAL POST METHOD HIT 🔥🔥🔥");
-            Console.WriteLine($"PatientId: {model.PatientId}");
-            Console.WriteLine($"FromDoctorId: {model.FromDoctorId}");
-            Console.WriteLine($"ToDoctorId: {model.ToDoctorId}");
-            Console.WriteLine($"Reason: {model.Reason}");
-
-            if (!ModelState.IsValid)
+            try
             {
-                Console.WriteLine("❌ ModelState is INVALID!");
-                foreach (var error in ModelState.Values.SelectMany(v => v.Errors))
+                Console.WriteLine("🔥🔥🔥 CREATE REFERRAL POST METHOD HIT 🔥🔥🔥");
+                Console.WriteLine($"PatientId: {model.PatientId}");
+                Console.WriteLine($"FromDoctorId: {model.FromDoctorId}");
+                Console.WriteLine($"ToDoctorId: {model.ToDoctorId}");
+                Console.WriteLine($"Reason: {model.Reason}");
+                Console.WriteLine($"RequireConsent: {requireConsent}");
+
+                if (!ModelState.IsValid)
                 {
-                    Console.WriteLine($"Error: {error.ErrorMessage}");
+                    Console.WriteLine("❌ ModelState is INVALID!");
+                    foreach (var error in ModelState.Values.SelectMany(v => v.Errors))
+                    {
+                        Console.WriteLine($"Error: {error.ErrorMessage}");
+                    }
+                    // Repopulate dropdown and return view
+                    var user = await _userManager.GetUserAsync(User);
+                    var fromDoctor = await _context.Doctors.FirstOrDefaultAsync(d => d.UserId == user.Id);
+                    if (fromDoctor != null)
+                    {
+                        var doctors = await _context.Doctors
+                            .Include(d => d.User)
+                            .Where(d => d.Id != fromDoctor.Id && d.IsVerified)
+                            .Select(d => new SelectListItem
+                            {
+                                Value = d.Id.ToString(),
+                                Text = $"Dr. {d.User.FirstName} {d.User.LastName} - {d.Specialization}"
+                            })
+                            .ToListAsync();
+                        model.Doctors = doctors;
+                    }
+                    return View(model);
                 }
-                // Repopulate dropdown and return view
-                var user = await _userManager.GetUserAsync(User);
-                var fromDoctor = await _context.Doctors.FirstOrDefaultAsync(d => d.UserId == user.Id);
-                if (fromDoctor != null)
+
+                // ✅ Create the referral using the CORRECT model (Referral)
+                var referral = new Referral
                 {
-                    var doctors = await _context.Doctors
-                        .Include(d => d.User)
-                        .Where(d => d.Id != fromDoctor.Id && d.IsVerified)
-                        .Select(d => new SelectListItem
-                        {
-                            Value = d.Id.ToString(),
-                            Text = $"Dr. {d.User.FirstName} {d.User.LastName} - {d.Specialization}"
-                        })
-                        .ToListAsync();
-                    model.Doctors = doctors;
+                    PatientId = model.PatientId,
+                    FromDoctorId = model.FromDoctorId,
+                    ToDoctorId = model.ToDoctorId,
+                    Reason = model.Reason,
+                    Status = "Pending",
+                    CreatedAt = DateTime.Now,
+                    Notes = model.Notes,
+                    RequiresConsent = requireConsent
+                };
+
+                // ✅ Add to the CORRECT DbSet (Referrals, NOT ReferralReports)
+                _context.Referrals.Add(referral);
+                await _context.SaveChangesAsync();
+
+                // ✅ If consent is required, create a consent record
+                if (requireConsent)
+                {
+                    var consent = new PatientConsent
+                    {
+                        PatientId = model.PatientId,
+                        ReferralId = referral.Id, // ✅ Link to Referral, NOT ReferralReportId
+                        ConsentType = "Referral",
+                        Status = "Pending",
+                        CreatedAt = DateTime.Now
+                    };
+                    _context.PatientConsents.Add(consent);
+                    await _context.SaveChangesAsync();
+
+                    // Link the consent to the referral
+                    referral.PatientConsentId = consent.Id;
+                    await _context.SaveChangesAsync();
                 }
+
+                Console.WriteLine($"✅ Referral saved! ID: {referral.Id}");
+
+                TempData["Success"] = "Patient referred successfully!";
+                return RedirectToAction("PatientHistory", new { patientId = model.PatientId });
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"❌❌❌ EXCEPTION: {ex.Message}");
+                Console.WriteLine($"Stack Trace: {ex.StackTrace}");
+                TempData["Error"] = $"Error: {ex.Message}";
                 return View(model);
             }
-
-            var referral = new Referral
-            {
-                PatientId = model.PatientId,
-                FromDoctorId = model.FromDoctorId,
-                ToDoctorId = model.ToDoctorId,
-                Reason = model.Reason,
-                Status = "Pending",
-                CreatedAt = DateTime.Now,
-                Notes = model.Notes
-            };
-
-            Console.WriteLine($"📋 Referral object created. About to save...");
-
-            _context.Referrals.Add(referral);
-            await _context.SaveChangesAsync();
-
-            Console.WriteLine($"✅ Referral saved! ID: {referral.Id}");
-
-            TempData["Success"] = "Patient referred successfully!";
-            return RedirectToAction("PatientHistory", new { patientId = model.PatientId });
         }
-        catch (Exception ex)
-        {
-            Console.WriteLine($"❌❌❌ EXCEPTION: {ex.Message}");
-            Console.WriteLine($"Stack Trace: {ex.StackTrace}");
-            TempData["Error"] = $"Error: {ex.Message}";
-            return View(model);
-        }
-    }
 
     
     // GET: My Referrals (Incoming referrals for the logged-in doctor)
@@ -819,6 +1262,35 @@ namespace medicalapp.Controllers
         TempData["Success"] = "Referral rejected.";
         return RedirectToAction("MyReferrals");
     }
+
+    // GET: My Patients (All patients this doctor has seen)
+    public async Task<IActionResult> MyPatients()
+    {
+        var user = await _userManager.GetUserAsync(User);
+        var doctor = await _context.Doctors
+            .FirstOrDefaultAsync(d => d.UserId == user.Id);
+
+        if (doctor == null)
+        {
+            return RedirectToAction("Index", "Home");
+        }
+
+        var patients = await _context.Appointments
+            .Where(a => a.DoctorId == doctor.Id)
+            .Include(a => a.Patient)
+                .ThenInclude(p => p.User)
+            .Select(a => a.Patient)
+            .Distinct()
+            .OrderBy(p => p.User.FirstName)
+            .ToListAsync();
+
+        // ✅ Pass doctor ID to the view
+        ViewBag.DoctorId = doctor.Id;
+
+        return View(patients);
+    }
+
+
 
 
 

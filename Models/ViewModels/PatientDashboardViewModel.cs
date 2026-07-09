@@ -11,6 +11,7 @@ namespace medicalapp.Models.ViewModels
         public List<Appointment> PastAppointments { get; set; } = new();
         public List<Prescription> ActivePrescriptions { get; set; } = new();
 
+        public List<MedicalRecord> MedicalRecords { get; set; } = new();
         public int UpcomingCount { get; set; }
         public int PastCount { get; set; }
     }

@@ -95,6 +95,28 @@
                     </div>
                 </div>
 
+                <div class="form-section">
+                    <h4>Insurance Information</h4>
+                    <div class="form-group">
+                        <label>Insurance Provider</label>
+                        <select name="InsuranceProvider" class="form-control">
+                            <option value="">-- Select Insurance Provider --</option>
+                            @foreach (var provider in ViewBag.InsuranceProviders)
+                            {
+                                <option value="@provider.Name">@provider.Name</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Insurance Policy Number</label>
+                        <input type="text" name="InsurancePolicyNumber" class="form-control" placeholder="e.g., AIA-123456" />
+                    </div>
+                    <div class="form-group">
+                        <label>Insurance Expiry Date</label>
+                        <input type="date" name="InsuranceExpiryDate" class="form-control" />
+                    </div>
+                </div>
+
                 <div class="form-actions">
                     <button type="submit" class="btn btn-primary">Register Patient</button>
                     <a href="@Url.Action("Dashboard")" class="btn btn-outline">Cancel</a>

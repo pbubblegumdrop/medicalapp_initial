@@ -42,6 +42,7 @@ namespace medicalapp.Models
         //three-tier privacy, KKM-based
         public bool IsReferralOnly { get; set; } = false; // Level 2 (X-Rays, Lab Results)
         public bool IsSensitive { get; set; } = false; // Level 3 (HIV Test Results)
+        
 
 
     }

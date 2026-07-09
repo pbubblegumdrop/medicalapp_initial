@@ -6,6 +6,7 @@ using Microsoft.EntityFrameworkCore;
 using medicalapp.Data;
 using medicalapp.Models;
 using medicalapp.Models.ViewModels;
+using Microsoft.EntityFrameworkCore.Infrastructure;
 
 namespace medicalapp.Controllers
 {
@@ -78,8 +79,24 @@ namespace medicalapp.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> BookAppointment(ReceptionistBookAppointmentViewModel model)
         {
+
+            Console.WriteLine("=== RECEPTIONIST BOOK APPOINTMENT ===");
+            Console.WriteLine($"PatientId: {model.PatientId}");
+            Console.WriteLine($"DoctorId: {model.DoctorId}");
+            Console.WriteLine($"AppointmentDate: {model.AppointmentDate}");
+            Console.WriteLine($"ReasonForVisit: {model.ReasonForVisit}");
+            Console.WriteLine($"Type: {model.Type}");
+            Console.WriteLine($"ModelState IsValid: {ModelState.IsValid}");
+
             if (!ModelState.IsValid)
             {
+
+                Console.WriteLine("❌ ModelState is INVALID!");
+                foreach (var error in ModelState.Values.SelectMany(v => v.Errors))
+                {
+                    Console.WriteLine($"Error: {error.ErrorMessage}");
+                }
+                // Repopulate dropdowns if validation fails
                 model.Patients = await _context.Patients
                     .Include(p => p.User)
                     .Select(p => new SelectListItem
@@ -88,6 +105,7 @@ namespace medicalapp.Controllers
                         Text = $"{p.User.FirstName} {p.User.LastName} ({p.User.Email})"
                     })
                     .ToListAsync();
+
                 model.Doctors = await _context.Doctors
                     .Include(d => d.User)
                     .Where(d => d.IsVerified)
@@ -97,9 +115,11 @@ namespace medicalapp.Controllers
                         Text = $"Dr. {d.User.FirstName} {d.User.LastName} - {d.Specialization}"
                     })
                     .ToListAsync();
+
                 return View(model);
             }
 
+            var user = await _userManager.GetUserAsync(User);
             var doctor = await _context.Doctors.FindAsync(model.DoctorId);
             if (doctor == null)
             {
@@ -118,22 +138,27 @@ namespace medicalapp.Controllers
                 StartTime = startTime,
                 EndTime = endTime,
                 Status = "Pending",
-                Type = "In-Person",
+                Type = model.Type ?? "In-Person",
                 ReasonForVisit = model.ReasonForVisit ?? string.Empty,
                 Symptoms = model.Symptoms ?? string.Empty,
+                DoctorNotes = string.Empty,
                 ConsultationFee = doctor.ConsultationFee,
                 TaxAmount = doctor.ConsultationFee * 0.06m,
                 TotalAmount = doctor.ConsultationFee * 1.06m,
                 IsPaid = false,
+                PaymentMethod = string.Empty,
+                PaymentReference = string.Empty,
+                PaymentDate = null,
                 CreatedAt = DateTime.Now,
-                CreatedBy = User.Identity.Name
+                CreatedBy = user?.Id ?? "system",
+                UpdatedBy = string.Empty
             };
 
             _context.Appointments.Add(appointment);
             await _context.SaveChangesAsync();
 
             TempData["Success"] = "Appointment booked successfully!";
-            return RedirectToAction("Dashboard");
+            return RedirectToAction("AllAppointments");
         }
 
         // GET: All Appointments
@@ -160,8 +185,14 @@ namespace medicalapp.Controllers
         }
 
         // GET: Patient Registration
-        public IActionResult RegisterPatient()
+        public async Task<IActionResult> RegisterPatient()
         {
+            // ✅ Load insurance providers for the dropdown
+            ViewBag.InsuranceProviders = await _context.InsuranceProviders
+                .Where(p => p.IsActive)
+                .OrderBy(p => p.Name)
+                .ToListAsync();
+
             return View();
         }
 
@@ -207,7 +238,10 @@ namespace medicalapp.Controllers
                     EmergencyContactName = model.EmergencyContactName,
                     EmergencyContactPhone = model.EmergencyContactPhone,
                     EmergencyContactRelationship = model.EmergencyContactRelationship,
-                    CreatedAt = DateTime.Now
+                    CreatedAt = DateTime.Now,
+                    InsuranceProvider = model.InsuranceProvider,
+                    InsurancePolicyNumber = model.InsurancePolicyNumber,
+                    InsuranceExpiryDate = model.InsuranceExpiryDate,
                 };
 
                 _context.Patients.Add(patient);
@@ -261,6 +295,113 @@ namespace medicalapp.Controllers
 
             TempData["Success"] = "Patient checked out successfully!";
             return RedirectToAction("Dashboard");
+        }
+
+
+        [HttpPost]
+        public async Task<IActionResult> RecordConsent(int id, string method)
+        {
+            var consent = await _context.PatientConsents.FindAsync(id);
+            if (consent == null) return NotFound();
+
+            consent.Status = "Signed";
+            consent.SignedDate = DateTime.Now;
+            consent.SignatureMethod = method;
+            consent.SignedBy = User.Identity.Name;
+
+            await _context.SaveChangesAsync();
+
+            TempData["Success"] = "Patient consent recorded successfully!";
+            return RedirectToAction("Invoices");
+        }
+
+        // GET: Invoices (Receptionist view)
+        public async Task<IActionResult> Invoices(string status = "all", string searchTerm = null)
+        {
+            var query = _context.Invoices
+                .Include(i => i.Patient)
+                    .ThenInclude(p => p.User)
+                .Include(i => i.Appointment)
+                    .ThenInclude(a => a.Doctor)
+                    .ThenInclude(d => d.User)
+                .AsQueryable();
+
+            // Filter by status
+            if (status != "all")
+            {
+                query = query.Where(i => i.Status.ToLower() == status.ToLower());
+            }
+
+            // Search by patient name
+            if (!string.IsNullOrEmpty(searchTerm))
+            {
+                query = query.Where(i =>
+                    i.Patient.User.FirstName.Contains(searchTerm) ||
+                    i.Patient.User.LastName.Contains(searchTerm) ||
+                    i.InvoiceNumber.Contains(searchTerm));
+            }
+
+            var invoices = await query
+                .OrderByDescending(i => i.IssueDate)
+                .ToListAsync();
+
+            ViewBag.CurrentStatus = status;
+            ViewBag.SearchTerm = searchTerm;
+
+            return View(invoices);
+        }
+
+
+        // POST: Mark Invoice as Paid
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> MarkInvoiceAsPaid(int id, string paymentMethod)
+        {
+            var invoice = await _context.Invoices
+                .Include(i => i.Appointment)
+                .FirstOrDefaultAsync(i => i.Id == id);
+
+            if (invoice == null)
+            {
+                return NotFound();
+            }
+
+            invoice.Status = "Paid";
+            invoice.PaymentDate = DateTime.Now;
+            invoice.PaymentMethod = paymentMethod;
+            invoice.PaymentReference = $"PAY-{DateTime.Now.Year}-{new Random().Next(10000, 99999)}";
+
+            // Update appointment payment status
+            if (invoice.Appointment != null)
+            {
+                invoice.Appointment.IsPaid = true;
+                invoice.Appointment.PaymentDate = DateTime.Now;
+                invoice.Appointment.PaymentMethod = paymentMethod;
+            }
+
+            await _context.SaveChangesAsync();
+
+            TempData["Success"] = $"Invoice marked as paid. Payment Method: {paymentMethod}";
+            return RedirectToAction("InvoiceDetails", new { id = id });
+        }
+
+        // GET: Invoice Details (Receptionist view)
+        public async Task<IActionResult> InvoiceDetails(int id)
+        {
+            var invoice = await _context.Invoices
+                .Include(i => i.Patient)
+                    .ThenInclude(p => p.User)
+                .Include(i => i.Appointment)
+                    .ThenInclude(a => a.Doctor)
+                    .ThenInclude(d => d.User)
+                .FirstOrDefaultAsync(i => i.Id == id);
+
+            if (invoice == null)
+            {
+                return NotFound();
+            }
+
+            return View(invoice);
         }
 
         // GET: Appointment Details (Receptionist view)
@@ -398,6 +539,117 @@ namespace medicalapp.Controllers
             return RedirectToAction("AllAppointments");
         }
 
+        // GET: Update Patient Demographics
+        public async Task<IActionResult> UpdatePatient(int id)
+        {
+            var patient = await _context.Patients
+                .Include(p => p.User)
+                .FirstOrDefaultAsync(p => p.Id == id);
+
+            if (patient == null)
+            {
+                return NotFound();
+            }
+
+            ViewBag.InsuranceProviders = await _context.InsuranceProviders
+                    .Where(p => p.IsActive)
+                    .OrderBy(p => p.Name)
+                    .ToListAsync();
+
+            var viewModel = new UpdatePatientDemographicsViewModel
+            {
+                PatientId = patient.Id,
+                FirstName = patient.User.FirstName,
+                LastName = patient.User.LastName,
+                ICNumber = patient.User.ICNumber,
+                PhoneNumber = patient.User.PhoneNumber,
+                Email = patient.User.Email,
+                //Address = patient.User.Address,
+                EmergencyContactName = patient.EmergencyContactName,
+                EmergencyContactPhone = patient.EmergencyContactPhone,
+                EmergencyContactRelationship = patient.EmergencyContactRelationship,
+                InsuranceProvider = patient.InsuranceProvider,
+                InsurancePolicyNumber = patient.InsurancePolicyNumber,
+                InsuranceExpiryDate = patient.InsuranceExpiryDate
+            };
+
+            return View(viewModel);
+        }
+
+        // POST: Update Patient Demographics
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> UpdatePatient(UpdatePatientDemographicsViewModel model)
+        {
+            if (!ModelState.IsValid)
+            {
+                return View(model);
+            }
+
+            var patient = await _context.Patients
+                .Include(p => p.User)
+                .FirstOrDefaultAsync(p => p.Id == model.PatientId);
+
+            if (patient == null)
+            {
+                return NotFound();
+            }
+
+            // ✅ Update demographic data (NOT clinical)
+            patient.User.PhoneNumber = model.PhoneNumber;
+            patient.User.Email = model.Email;
+            //patient.User.Address = model.Address;
+            patient.EmergencyContactName = model.EmergencyContactName;
+            patient.EmergencyContactPhone = model.EmergencyContactPhone;
+            patient.EmergencyContactRelationship = model.EmergencyContactRelationship;
+            patient.InsuranceProvider = model.InsuranceProvider;
+            patient.InsurancePolicyNumber = model.InsurancePolicyNumber;
+            patient.InsuranceExpiryDate = model.InsuranceExpiryDate;
+            await _context.SaveChangesAsync();
+
+            TempData["Success"] = "Patient demographics updated successfully!";
+            return RedirectToAction("PatientLookup");
+        }
+
+
+        // GET: Patient Details (Read-only view for Receptionist)
+        public async Task<IActionResult> PatientDetails(int id)
+        {
+            var patient = await _context.Patients
+                .Include(p => p.User)
+                .FirstOrDefaultAsync(p => p.Id == id);
+
+            if (patient == null)
+            {
+                return NotFound();
+            }
+
+            return View(patient);
+        }
+
+        // GET: Patient Lookup
+        public async Task<IActionResult> PatientLookup(string searchTerm = null)
+        {
+            var patients = new List<Patient>();
+
+            if (!string.IsNullOrEmpty(searchTerm))
+            {
+                patients = await _context.Patients
+                    .Include(p => p.User)
+                    .Where(p => 
+                        p.User.FirstName.Contains(searchTerm) ||
+                        p.User.LastName.Contains(searchTerm) ||
+                        p.User.ICNumber.Contains(searchTerm) ||
+                        p.User.Email.Contains(searchTerm) ||
+                        p.User.PhoneNumber.Contains(searchTerm))
+                    .OrderBy(p => p.User.FirstName)
+                    .ToListAsync();
+            }
+
+            ViewBag.SearchTerm = searchTerm;
+            return View(patients);
+        }
+
         // GET: Book Appointment for Referred Patient
         public async Task<IActionResult> BookReferredAppointment(int patientId, int doctorId)
         {
@@ -456,7 +708,7 @@ namespace medicalapp.Controllers
                 StartTime = startTime,
                 EndTime = endTime,
                 Status = "Pending",
-                Type = "In-Person",
+                Type = model.Type,
                 ReasonForVisit = model.ReasonForVisit ?? "Referred by another doctor",
                 Symptoms = string.Empty,
                 DoctorNotes = string.Empty,
@@ -475,6 +727,10 @@ namespace medicalapp.Controllers
             TempData["Success"] = $"Appointment booked successfully with Dr. {doctor.User.FirstName} {doctor.User.LastName}!";
             return RedirectToAction("AllAppointments");
         }
+
+
+
+        
 
 
 

@@ -43,6 +43,9 @@
                             <a href="@Url.Action("MyInvoices", "Invoice")" class="btn btn-outline" style="margin-right: 8px;">
                                 <i class="fas fa-file-invoice"></i> My Invoices
                             </a>
+                            <a href="@Url.Action("Profile", "Patient")" class="btn btn-outline" style="margin-right: 8px;">
+                                <i class="fas fa-user-circle"></i> My Profile
+                            </a>
                         }
                         @if (User.IsInRole("Doctor"))
                         {
@@ -62,6 +65,9 @@
                                     <span class="badge badge-danger">@ViewBag.PendingReferrals</span>
                                 }
                             </a>
+                            <a href="@Url.Action("MyPatients", "Doctor")" class="btn btn-outline">My Patients
+
+                            </a>
 
 
                         }
@@ -73,8 +79,11 @@
                             <a href="@Url.Action("AllAppointments", "Receptionist")" class="btn btn-outline" style="margin-right: 8px;">
                                 <i class="fas fa-calendar-alt"></i> Schedule
                             </a>
-                            <a href="@Url.Action("AllAppointments", "Receptionist")" class="btn btn-outline">
-                                <i class="fas fa-calendar-alt"></i> Schedule
+                            <a href="@Url.Action("PatientLookup", "Receptionist")" class="btn btn-outline" style="margin-right: 8px;">
+                                <i class="fas fa-user-search"></i> Patients
+                            </a>
+                            <a href="@Url.Action("Invoices", "Receptionist")" class="btn btn-outline" style="margin-right: 8px;">
+                                <i class="fas fa-file-invoice"></i> Invoices
                             </a>
 
 
@@ -96,6 +105,10 @@
                             <a href="@Url.Action("Index", "Invoice")" class="btn btn-outline" style="margin-right: 8px;">
                                 <i class="fas fa-file-invoice"></i> Invoices
                             </a>
+                                <a href="@Url.Action("NcdDashboard", "Admin")" class="btn btn-outline" style="margin-right: 8px;">
+                                <i class="fas fa-heartbeat"></i> NCD Risk
+                            </a>
+                            <a href="@Url.Action("InsuranceAnalytics", "Admin")" class="btn btn-outline">Insurance</a>
 
 
                         }
