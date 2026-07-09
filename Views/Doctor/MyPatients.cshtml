@@ -24,7 +24,7 @@
                 {
                     // ✅ Use ViewBag.DoctorId instead of doctor.Id
                     var lastVisit = patient.Appointments?
-                        .Where(a => a.DoctorId == doctorId)
+                        .Where(a => a.DoctorId == doctorId && a.Status == "Completed")
                         .OrderByDescending(a => a.AppointmentDate)
                         .FirstOrDefault();
 

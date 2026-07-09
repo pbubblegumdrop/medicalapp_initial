@@ -21,12 +21,14 @@
         <div class="booking-card">
             <form asp-action="BookReferredAppointment" method="post">
                 @Html.AntiForgeryToken()
+                <div asp-validation-summary="All" class="text-danger" style="margin-bottom: 15px;"></div>
                 <input type="hidden" asp-for="PatientId" />
                 <input type="hidden" asp-for="DoctorId" />
+                <input type="hidden" asp-for="Type" value="In-Person" />
 
                 <div class="form-group">
                     <label asp-for="AppointmentDate"></label>
-                    <input asp-for="AppointmentDate" class="form-control" type="datetime-local" />
+                    <input asp-for="AppointmentDate" class="form-control" type="datetime-local" value="@Model.AppointmentDate.ToString("yyyy-MM-ddTHH:mm")" step="60" />
                     <span asp-validation-for="AppointmentDate" class="text-danger"></span>
                     <small class="text-muted">Please select a date and time for the patient.</small>
                 </div>
@@ -41,7 +43,14 @@
                     <button type="submit" class="btn btn-primary">
                         <i class="fas fa-calendar-plus"></i> Book Appointment
                     </button>
-                    <a href="@Url.Action("AllAppointments")" class="btn btn-outline">Cancel</a>
+                    @if (User.IsInRole("Doctor"))
+                    {
+                        <a href="@Url.Action("MyReferrals", "Doctor")" class="btn btn-outline">Cancel</a>
+                    }
+                    else
+                    {
+                        <a href="@Url.Action("AllAppointments", "Receptionist")" class="btn btn-outline">Cancel</a>
+                    }
                 </div>
             </form>
         </div>

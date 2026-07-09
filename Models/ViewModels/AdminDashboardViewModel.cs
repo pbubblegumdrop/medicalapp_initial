@@ -8,7 +8,6 @@ namespace medicalapp.Models.ViewModels
         public int TotalPatients { get; set; }
         public int TotalDoctors { get; set; }
         public int TotalAppointments { get; set; }
-        public int PendingVerifications { get; set; }
         public int TodayAppointments { get; set; }
         public int PendingAppointments { get; set; }
 

@@ -1,0 +1,32 @@
+<li>
+    <a href="@Url.Action("Dashboard", "Receptionist")" class="@(ViewContext.RouteData.Values["controller"]?.ToString() == "Receptionist" && ViewContext.RouteData.Values["action"]?.ToString() == "Dashboard" ? "active" : "")">
+        <i class="fas fa-th-large"></i> Dashboard
+    </a>
+</li>
+<li>
+    <a href="@Url.Action("AllAppointments", "Receptionist")" class="@(ViewContext.RouteData.Values["controller"]?.ToString() == "Receptionist" && ViewContext.RouteData.Values["action"]?.ToString() == "AllAppointments" ? "active" : "")">
+        <i class="fas fa-calendar-alt"></i> Schedule
+    </a>
+</li>
+<li class="dropdown">
+    <a class="dropdown-toggle">
+        <i class="fas fa-users"></i> Patients <i class="fas fa-chevron-down" style="font-size: 0.8rem; margin-left: 2px;"></i>
+    </a>
+    <ul class="dropdown-menu">
+        <li>
+            <a href="@Url.Action("PatientLookup", "Receptionist")">
+                <i class="fas fa-search"></i> Patient Lookup
+            </a>
+        </li>
+        <li>
+            <a href="@Url.Action("RegisterPatient", "Receptionist")">
+                <i class="fas fa-user-plus"></i> Register Patient
+            </a>
+        </li>
+    </ul>
+</li>
+<li>
+    <a href="@Url.Action("Invoices", "Receptionist")" class="@(ViewContext.RouteData.Values["controller"]?.ToString() == "Receptionist" && ViewContext.RouteData.Values["action"]?.ToString() == "Invoices" ? "active" : "")">
+        <i class="fas fa-file-invoice-dollar"></i> Invoices
+    </a>
+</li>

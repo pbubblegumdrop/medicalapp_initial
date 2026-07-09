@@ -1,0 +1,510 @@
+@model medicalapp.Models.ViewModels.UserProfileViewModel
+
+@{
+    ViewData["Title"] = "My Profile - MediCloud";
+    Layout = "_Layout";
+}
+
+<div class="profile-container">
+    <div class="container">
+        <h2><i class="fas fa-id-card" style="color: #0056a7; margin-right: 10px;"></i> My Profile Settings</h2>
+        <p class="text-muted">Manage your personal information, role settings, and password</p>
+
+        @if (TempData["Success"] != null)
+        {
+            <div class="alert alert-success">
+                <i class="fas fa-check-circle"></i> @TempData["Success"]
+            </div>
+        }
+
+        <div asp-validation-summary="All" class="text-danger alert alert-danger" style="display: @(ViewData.ModelState.IsValid ? "none" : "block")"></div>
+
+        <!-- Tabs Navigation -->
+        <div class="profile-tabs">
+            <button class="profile-tab-btn active" onclick="switchProfileTab('personal')">
+                <i class="fas fa-user-cog"></i> Profile Details
+            </button>
+            @if (Model.Role == "Patient")
+            {
+                <button class="profile-tab-btn" onclick="switchProfileTab('history')">
+                    <i class="fas fa-notes-medical"></i> Medical Profile & History
+                </button>
+            }
+            <button class="profile-tab-btn" onclick="switchProfileTab('security')">
+                <i class="fas fa-shield-alt"></i> Security & Password
+            </button>
+        </div>
+
+        <!-- TAB 1: Personal Profile Details Form -->
+        <div id="tab-personal" class="profile-tab-content">
+            <form asp-action="UpdateProfile" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" asp-for="UserId" />
+                
+                <div class="profile-card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-user"></i> Personal Information</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="form-group col-md-6">
+                                <label asp-for="FirstName"></label>
+                                @if (Model.Role == "Doctor" || Model.Role == "Admin" || Model.Role == "Patient")
+                                {
+                                    <input asp-for="FirstName" class="form-control" readonly style="background-color: #f1f3f5; cursor: not-allowed;" />
+                                }
+                                else
+                                {
+                                    <input asp-for="FirstName" class="form-control" />
+                                }
+                                <span asp-validation-for="FirstName" class="text-danger"></span>
+                            </div>
+                            <div class="form-group col-md-6">
+                                <label asp-for="LastName"></label>
+                                @if (Model.Role == "Doctor" || Model.Role == "Admin" || Model.Role == "Patient")
+                                {
+                                    <input asp-for="LastName" class="form-control" readonly style="background-color: #f1f3f5; cursor: not-allowed;" />
+                                }
+                                else
+                                {
+                                    <input asp-for="LastName" class="form-control" />
+                                }
+                                <span asp-validation-for="LastName" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <div class="row mt-3">
+                            <div class="form-group col-md-6">
+                                <label asp-for="Email"></label>
+                                <input asp-for="Email" class="form-control" readonly style="background-color: #f1f3f5; cursor: not-allowed;" />
+                                <small class="text-muted">Registered Email cannot be changed.</small>
+                            </div>
+                            <div class="form-group col-md-6">
+                                <label asp-for="PhoneNumber"></label>
+                                <input asp-for="PhoneNumber" class="form-control" />
+                                <span asp-validation-for="PhoneNumber" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <div class="row mt-3">
+                            <div class="form-group col-md-12">
+                                <label asp-for="Address"></label>
+                                <input asp-for="Address" class="form-control" />
+                                <span asp-validation-for="Address" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <div class="row mt-3">
+                            <div class="form-group col-md-4">
+                                <label asp-for="ICNumber"></label>
+                                <input asp-for="ICNumber" class="form-control" readonly style="background-color: #f1f3f5; cursor: not-allowed;" />
+                            </div>
+                            <div class="form-group col-md-4">
+                                <label asp-for="DateOfBirth"></label>
+                                <input value="@Model.DateOfBirth.ToString("dd MMM yyyy")" class="form-control" readonly style="background-color: #f1f3f5; cursor: not-allowed;" />
+                            </div>
+                            <div class="form-group col-md-4">
+                                <label asp-for="Gender"></label>
+                                <input asp-for="Gender" class="form-control" readonly style="background-color: #f1f3f5; cursor: not-allowed;" />
+                            </div>
+                        </div>
+
+                        <div class="row mt-3">
+                            <div class="form-group col-md-12">
+                                <label>System Role</label>
+                                <input value="@Model.Role" class="form-control" readonly style="background-color: #f1f3f5; cursor: not-allowed; font-weight: 600;" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Role Specific Fields Block -->
+                <div class="profile-card mt-4">
+                    <div class="card-header">
+                        <h3><i class="fas fa-sliders-h"></i> Role Specific Settings</h3>
+                    </div>
+                    <div class="card-body">
+                        @if (Model.Role == "Doctor" && Model.DoctorInfo != null)
+                        {
+                            @await Html.PartialAsync("_DoctorProfileFields", Model.DoctorInfo)
+                        }
+                        else if (Model.Role == "Patient" && Model.PatientInfo != null)
+                        {
+                            @await Html.PartialAsync("_PatientProfileFields", Model.PatientInfo)
+                        }
+                        else if (Model.Role == "Receptionist")
+                        {
+                            @await Html.PartialAsync("_ReceptionistProfileFields")
+                        }
+                        else if (Model.Role == "Admin")
+                        {
+                            @await Html.PartialAsync("_AdminProfileFields")
+                        }
+                    </div>
+                </div>
+
+                <div class="profile-actions">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save"></i> Save Profile Details
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- TAB 2: Patient Medical History & Records -->
+        @if (Model.Role == "Patient")
+        {
+            <div id="tab-history" class="profile-tab-content" style="display: none;">
+                <div class="profile-grid">
+                    <!-- Medical Information -->
+                    <div class="profile-card">
+                        <div class="card-header">
+                            <h3><i class="fas fa-notes-medical"></i> Medical Information</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="profile-row">
+                                <span class="label">Blood Type</span>
+                                <span class="value">@(string.IsNullOrEmpty(Model.PatientInfo?.BloodType) ? "Not recorded" : Model.PatientInfo.BloodType)</span>
+                            </div>
+                            <div class="profile-row">
+                                <span class="label">Allergies</span>
+                                <span class="value">@(string.IsNullOrEmpty(Model.PatientInfo?.Allergies) ? "None" : Model.PatientInfo.Allergies)</span>
+                            </div>
+                            <div class="profile-row">
+                                <span class="label">Chronic Conditions</span>
+                                <span class="value">@(string.IsNullOrEmpty(Model.PatientInfo?.ChronicConditions) ? "None" : Model.PatientInfo.ChronicConditions)</span>
+                            </div>
+                            <div class="profile-row">
+                                <span class="label">Other Conditions</span>
+                                <span class="value">@(string.IsNullOrEmpty(Model.PatientInfo?.Conditions) ? "None" : Model.PatientInfo.Conditions)</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Insurance Information -->
+                    <div class="profile-card">
+                        <div class="card-header">
+                            <h3><i class="fas fa-file-invoice-dollar"></i> Insurance Information</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="profile-row">
+                                <span class="label">Provider</span>
+                                <span class="value">@(string.IsNullOrEmpty(Model.PatientInfo?.InsuranceProvider) ? "Not recorded" : Model.PatientInfo.InsuranceProvider)</span>
+                            </div>
+                            <div class="profile-row">
+                                <span class="label">Policy Number</span>
+                                <span class="value">@(string.IsNullOrEmpty(Model.PatientInfo?.InsurancePolicyNumber) ? "Not recorded" : Model.PatientInfo.InsurancePolicyNumber)</span>
+                            </div>
+                            <div class="profile-row">
+                                <span class="label">Expiry Date</span>
+                                <span class="value">@(Model.PatientInfo?.InsuranceExpiryDate?.ToString("dd MMM yyyy") ?? "Not recorded")</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Visit Summary -->
+                    <div class="profile-card full-width mt-4">
+                        <div class="card-header">
+                            <h3><i class="fas fa-history"></i> My Visit History</h3>
+                        </div>
+                        <div class="card-body">
+                            @if (Model.Appointments != null && Model.Appointments.Any())
+                            {
+                                <div class="visit-list">
+                                    @foreach (var appt in Model.Appointments.OrderByDescending(a => a.AppointmentDate).Take(10))
+                                    {
+                                        <div class="visit-item">
+                                            <span class="visit-date">@appt.AppointmentDate.ToString("dd MMM yyyy")</span>
+                                            <span class="visit-doctor">Dr. @appt.Doctor?.User?.FirstName @appt.Doctor?.User?.LastName</span>
+                                            <span class="visit-diagnosis">@(string.IsNullOrEmpty(appt.Diagnosis) ? "No diagnosis recorded" : appt.Diagnosis)</span>
+                                            <span class="status-badge @appt.Status.ToLower()">@appt.Status</span>
+                                        </div>
+                                    }
+                                </div>
+                                <small class="text-muted" style="display: block; margin-top: 15px;">Showing last 10 visits. Full history is available in the Appointments tab.</small>
+                            }
+                            else
+                            {
+                                <p class="empty-state">No visit history found.</p>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+
+        <!-- TAB 3: Change Password Form -->
+        <div id="tab-security" class="profile-tab-content" style="display: none;">
+            <form asp-action="ChangePassword" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" asp-for="UserId" />
+
+                <div class="profile-card" style="max-width: 600px; margin: 0 auto;">
+                    <div class="card-header">
+                        <h3><i class="fas fa-key"></i> Change Password</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="form-group">
+                            <label asp-for="CurrentPassword"></label>
+                            <input asp-for="CurrentPassword" class="form-control" type="password" placeholder="Enter current password" />
+                            <span asp-validation-for="CurrentPassword" class="text-danger"></span>
+                        </div>
+                        <div class="form-group mt-3">
+                            <label asp-for="NewPassword"></label>
+                            <input asp-for="NewPassword" class="form-control" type="password" placeholder="Enter new password (min 6 chars)" />
+                            <span asp-validation-for="NewPassword" class="text-danger"></span>
+                        </div>
+                        <div class="form-group mt-3">
+                            <label asp-for="ConfirmPassword"></label>
+                            <input asp-for="ConfirmPassword" class="form-control" type="password" placeholder="Confirm new password" />
+                            <span asp-validation-for="ConfirmPassword" class="text-danger"></span>
+                        </div>
+
+                        <div class="profile-actions" style="margin-top: 25px;">
+                            <button type="submit" class="btn btn-primary" style="width: 100%; justify-content: center;">
+                                <i class="fas fa-key"></i> Update Password
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Styles {
+    <style>
+        .profile-container { padding: 40px 0; }
+        .profile-container h2 { color: #003366; margin-bottom: 5px; }
+        .text-muted { color: #666; font-size: 0.95rem; }
+
+        /* Tabs Styles */
+        .profile-tabs {
+            display: flex;
+            gap: 10px;
+            margin: 25px 0;
+            border-bottom: 2px solid #e9ecef;
+            padding-bottom: 10px;
+        }
+        .profile-tab-btn {
+            background: none;
+            border: none;
+            padding: 10px 20px;
+            font-size: 1rem;
+            font-weight: 600;
+            color: #6c757d;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .profile-tab-btn:hover {
+            background: #f8f9fa;
+            color: #0056a7;
+        }
+        .profile-tab-btn.active {
+            background: #e2f0fd;
+            color: #0056a7;
+        }
+
+        .profile-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 25px;
+            margin-top: 20px;
+        }
+
+        .profile-card {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            overflow: hidden;
+            border: 1px solid #e9ecef;
+        }
+        .profile-card.full-width {
+            grid-column: 1 / -1;
+        }
+
+        .card-header {
+            background: #f8f9fa;
+            padding: 15px 25px;
+            border-bottom: 1px solid #e9ecef;
+        }
+        .card-header h3 {
+            margin: 0;
+            font-size: 1.1rem;
+            color: #003366;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .card-header h3 i { color: #0056a7; }
+
+        .card-body { padding: 25px; }
+
+        .profile-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #f4f6f9;
+        }
+        .profile-row:last-child {
+            border-bottom: none;
+        }
+        .profile-row .label {
+            color: #666;
+            font-weight: 500;
+            font-size: 0.95rem;
+        }
+        .profile-row .value {
+            color: #003366;
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        /* Visit History Styles */
+        .visit-list {
+            display: grid;
+            gap: 10px;
+        }
+        .visit-item {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            padding: 12px 18px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            flex-wrap: wrap;
+        }
+        .visit-date { font-weight: 600; color: #003366; min-width: 120px; }
+        .visit-doctor { color: #0056a7; font-weight: 500; }
+        .visit-diagnosis { color: #333; flex: 1; }
+
+        .status-badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        .status-badge.pending { background: #ffc107; color: #856404; }
+        .status-badge.confirmed { background: #28a745; color: white; }
+        .status-badge.completed { background: #6c757d; color: white; }
+        .status-badge.cancelled { background: #dc3545; color: white; }
+
+        .form-group label {
+            font-weight: 500;
+            color: #495057;
+            margin-bottom: 8px;
+            display: inline-block;
+            font-size: 0.9rem;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 10px 15px;
+            border: 1px solid #ced4da;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+        }
+        .form-control:focus {
+            outline: none;
+            border-color: #0056a7;
+            box-shadow: 0 0 0 3px rgba(0, 86, 167, 0.1);
+        }
+
+        .mt-3 { margin-top: 15px; }
+        .mt-4 { margin-top: 30px; }
+        .row {
+            display: flex;
+            flex-wrap: wrap;
+            margin-right: -15px;
+            margin-left: -15px;
+        }
+        .col-md-6 {
+            flex: 0 0 50%;
+            max-width: 50%;
+            padding-right: 15px;
+            padding-left: 15px;
+            box-sizing: border-box;
+        }
+        .col-md-12 {
+            flex: 0 0 100%;
+            max-width: 100%;
+            padding-right: 15px;
+            padding-left: 15px;
+            box-sizing: border-box;
+        }
+        .col-md-4 {
+            flex: 0 0 33.3333%;
+            max-width: 33.3333%;
+            padding-right: 15px;
+            padding-left: 15px;
+            box-sizing: border-box;
+        }
+
+        .profile-actions {
+            margin-top: 30px;
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        .btn-primary {
+            background: #0056a7;
+            color: white;
+            padding: 12px 28px;
+            border-radius: 30px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .btn-primary:hover { background: #003d7a; }
+
+        .empty-state { text-align: center; color: #666; padding: 20px; }
+
+        @@media (max-width: 768px) {
+            .profile-layout-grid, .profile-grid {
+                grid-template-columns: 1fr;
+            }
+            .col-md-6, .col-md-4 {
+                flex: 0 0 100%;
+                max-width: 100%;
+                margin-top: 10px;
+            }
+            .visit-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 5px;
+            }
+        }
+    </style>
+}
+
+@section Scripts {
+    <script>
+        function switchProfileTab(tabName) {
+            // Switch active classes on buttons
+            $('.profile-tab-btn').removeClass('active');
+            $(`button[onclick="switchProfileTab('${tabName}')"]`).addClass('active');
+
+            // Switch visibility of tab contents
+            $('.profile-tab-content').hide();
+            $(`#tab-${tabName}`).show();
+        }
+
+        $(document).ready(function() {
+            // Auto switch to security tab if there are password validation errors
+            const passwordErrors = $('.text-danger:contains("password")').length > 0 || 
+                                   $('.text-danger:contains("Password")').length > 0;
+            if (passwordErrors) {
+                switchProfileTab('security');
+            }
+        });
+    </script>
+}

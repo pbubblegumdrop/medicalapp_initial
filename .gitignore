@@ -1,0 +1,22 @@
+# ## Build outputs ##
+bin/
+obj/
+
+# ## IDEs and Editors ##
+.vs/
+.vscode/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# ## Secrets & Local Settings ##
+secrets.json
+
+# ## Database ##
+*.db
+*.db-journal
+
+# ## OS generated files ##
+.DS_Store
+Thumbs.db

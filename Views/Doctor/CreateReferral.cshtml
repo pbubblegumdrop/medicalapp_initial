@@ -1,4 +1,4 @@
-@* @model medicalapp.Models.ViewModels.CreateReferralViewModel
+@model medicalapp.Models.ViewModels.CreateReferralViewModel
 
 @{
     ViewData["Title"] = "Refer Patient - MediCloud";
@@ -22,28 +22,37 @@
         }
 
         <div class="referral-card">
-            <form asp-action="CreateReferral" asp-controller="Doctor" method="post">
+            <form action="/Doctor/CreateReferral" method="post">
                 @Html.AntiForgeryToken()
-                <input type="hidden" asp-for="PatientId" />
-                <input type="hidden" asp-for="FromDoctorId" />
+                <input type="hidden" name="PatientId" value="@Model.PatientId" />
+                <input type="hidden" name="FromDoctorId" value="@Model.FromDoctorId" />
+                <input type="hidden" name="PatientName" value="@Model.PatientName" />
 
                 <div class="form-group">
-                    <label asp-for="ToDoctorId" class="control-label">Select Doctor</label>
-                    <select asp-for="ToDoctorId" asp-items="Model.Doctors" class="form-control">
-                        <option value="">-- Select a Doctor --</option>
+                    <label>Select Doctor</label>
+                    <select name="ToDoctorId" class="form-control">
+                        @foreach (var doctor in Model.Doctors)
+                        {
+                            <option value="@doctor.Value">@doctor.Text</option>
+                        }
                     </select>
-                    <span asp-validation-for="ToDoctorId" class="text-danger"></span>
                 </div>
 
                 <div class="form-group">
-                    <label asp-for="Reason" class="control-label">Reason for Referral</label>
-                    <input asp-for="Reason" class="form-control" placeholder="e.g., Cardiology consult, Neurological assessment" />
-                    <span asp-validation-for="Reason" class="text-danger"></span>
+                    <label>Reason for Referral</label>
+                    <input type="text" name="Reason" class="form-control" required />
                 </div>
 
                 <div class="form-group">
-                    <label asp-for="Notes" class="control-label">Additional Notes</label>
-                    <textarea asp-for="Notes" class="form-control" rows="4" placeholder="Additional notes for the receiving doctor..."></textarea>
+                    <label>Additional Notes</label>
+                    <textarea name="Notes" class="form-control" rows="4"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>
+                        <input type="checkbox" name="RequiresConsent" value="true" />
+                        This referral contains sensitive data (HIV, Psych, etc.)
+                    </label>
                 </div>
 
                 <div class="form-actions">
@@ -53,8 +62,6 @@
                     <a href="@Url.Action("PatientHistory", new { patientId = Model.PatientId })" class="btn btn-outline">Cancel</a>
                 </div>
             </form>
-
-
         </div>
     </div>
 </div>
@@ -125,41 +132,4 @@
         .text-danger { color: #dc3545; font-size: 0.9rem; }
         .text-muted { color: #666; }
     </style>
-} *@
-
-
-<form action="/Doctor/CreateReferral" method="post">
-    @Html.AntiForgeryToken()
-    <input type="hidden" name="PatientId" value="@Model.PatientId" />
-    <input type="hidden" name="FromDoctorId" value="@Model.FromDoctorId" />
-    <input type="hidden" name="PatientName" value="@Model.PatientName" />  <!-- ✅ ADD THIS -->
-
-    <div class="form-group">
-        <label>Select Doctor</label>
-        <select name="ToDoctorId" class="form-control">
-            @foreach (var doctor in Model.Doctors)
-            {
-                <option value="@doctor.Value">@doctor.Text</option>
-            }
-        </select>
-    </div>
-
-    <div class="form-group">
-        <label>Reason for Referral</label>
-        <input type="text" name="Reason" class="form-control" required />
-    </div>
-
-    <div class="form-group">
-        <label>Additional Notes</label>
-        <textarea name="Notes" class="form-control" rows="4"></textarea>
-    </div>
-
-    <div class="form-group">
-        <label>
-            <input type="checkbox" name="RequiresConsent" value="true" />
-            This referral contains sensitive data (HIV, Psych, etc.)
-        </label>
-    </div>
-
-    <button type="submit" class="btn btn-success">Send Referral</button>
-</form>
+}

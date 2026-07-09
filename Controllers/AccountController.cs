@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 using medicalapp.Models;
 using medicalapp.Models.ViewModels;
 using medicalapp.Data;
@@ -206,6 +207,251 @@ namespace medicalapp.Controllers
         {
             await _signInManager.SignOutAsync();
             return RedirectToAction("Index", "Home");
+        }
+
+        // GET: Account Profile
+        [Authorize]
+        public async Task<IActionResult> Profile()
+        {
+            var user = await _userManager.GetUserAsync(User);
+            if (user == null)
+            {
+                return RedirectToAction("Login", "Account");
+            }
+
+            var roles = await _userManager.GetRolesAsync(user);
+            var role = roles.FirstOrDefault();
+
+            var viewModel = new UserProfileViewModel
+            {
+                UserId = user.Id,
+                Email = user.Email,
+                FirstName = user.FirstName,
+                LastName = user.LastName,
+                PhoneNumber = user.PhoneNumber,
+                Address = user.Address,
+                ICNumber = user.ICNumber,
+                DateOfBirth = user.DateOfBirth,
+                Gender = user.Gender,
+                Role = role
+            };
+
+            if (role == "Doctor")
+            {
+                viewModel.DoctorInfo = await _context.Doctors
+                    .FirstOrDefaultAsync(d => d.UserId == user.Id);
+            }
+            else if (role == "Patient")
+            {
+                viewModel.PatientInfo = await _context.Patients
+                    .FirstOrDefaultAsync(p => p.UserId == user.Id);
+                
+                if (viewModel.PatientInfo != null)
+                {
+                    viewModel.Appointments = await _context.Appointments
+                        .Include(a => a.Doctor)
+                            .ThenInclude(d => d.User)
+                        .Where(a => a.PatientId == viewModel.PatientInfo.Id && (a.Status == "Completed" || a.Status == "Confirmed"))
+                        .OrderByDescending(a => a.AppointmentDate)
+                        .ToListAsync();
+                }
+            }
+
+            return View(viewModel);
+        }
+
+        private async Task PopulateProfileData(UserProfileViewModel model, ApplicationUser user, string role)
+        {
+            model.Role = role;
+            model.Email = user.Email;
+            model.ICNumber = user.ICNumber;
+            model.DateOfBirth = user.DateOfBirth;
+            model.Gender = user.Gender;
+
+            if (role == "Doctor")
+            {
+                model.DoctorInfo = await _context.Doctors.FirstOrDefaultAsync(d => d.UserId == user.Id);
+            }
+            else if (role == "Patient")
+            {
+                model.PatientInfo = await _context.Patients.FirstOrDefaultAsync(p => p.UserId == user.Id);
+                if (model.PatientInfo != null)
+                {
+                    model.Appointments = await _context.Appointments
+                        .Include(a => a.Doctor).ThenInclude(d => d.User)
+                        .Where(a => a.PatientId == model.PatientInfo.Id && (a.Status == "Completed" || a.Status == "Confirmed"))
+                        .OrderByDescending(a => a.AppointmentDate)
+                        .ToListAsync();
+                }
+            }
+        }
+
+        // POST: Update Account Profile
+        [HttpPost]
+        [Authorize]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> UpdateProfile(UserProfileViewModel model)
+        {
+            var user = await _userManager.GetUserAsync(User);
+            if (user == null)
+            {
+                return RedirectToAction("Login", "Account");
+            }
+
+            // Remove password validations from ModelState if user is not changing password
+            if (string.IsNullOrEmpty(model.NewPassword) && string.IsNullOrEmpty(model.CurrentPassword))
+            {
+                ModelState.Remove("CurrentPassword");
+                ModelState.Remove("NewPassword");
+                ModelState.Remove("ConfirmPassword");
+            }
+
+            // Remove all validation errors for DoctorInfo/PatientInfo that do not belong to the current user's role
+            var roles = await _userManager.GetRolesAsync(user);
+            var userRole = roles.FirstOrDefault();
+
+            if (userRole != "Doctor")
+            {
+                var doctorKeys = ModelState.Keys.Where(k => k.StartsWith("DoctorInfo.")).ToList();
+                foreach (var key in doctorKeys)
+                {
+                    ModelState.Remove(key);
+                }
+            }
+            if (userRole != "Patient")
+            {
+                var patientKeys = ModelState.Keys.Where(k => k.StartsWith("PatientInfo.")).ToList();
+                foreach (var key in patientKeys)
+                {
+                    ModelState.Remove(key);
+                }
+            }
+
+            // Also, clean up database foreign keys/nested model validation errors that shouldn't block basic updates
+            var nestedKeys = ModelState.Keys.Where(k => k.Contains(".User") || k.Contains(".Appointments") || k.Contains(".UserId")).ToList();
+            foreach (var key in nestedKeys)
+            {
+                ModelState.Remove(key);
+            }
+
+            if (!ModelState.IsValid)
+            {
+                await PopulateProfileData(model, user, userRole);
+                return View("Profile", model);
+            }
+
+            // Update common fields
+            user.FirstName = model.FirstName;
+            user.LastName = model.LastName;
+            user.PhoneNumber = model.PhoneNumber;
+            user.Address = model.Address;
+
+            var updateResult = await _userManager.UpdateAsync(user);
+            if (!updateResult.Succeeded)
+            {
+                foreach (var error in updateResult.Errors)
+                {
+                    ModelState.AddModelError(string.Empty, error.Description);
+                }
+                await PopulateProfileData(model, user, userRole);
+                return View("Profile", model);
+            }
+
+            // Update role-specific fields
+            var rolesList = await _userManager.GetRolesAsync(user);
+            var currentRole = rolesList.FirstOrDefault();
+
+            if (currentRole == "Doctor" && model.DoctorInfo != null)
+            {
+                var doctor = await _context.Doctors.FirstOrDefaultAsync(d => d.UserId == user.Id);
+                if (doctor != null)
+                {
+                    doctor.Specialization = model.DoctorInfo.Specialization;
+                    doctor.YearsOfExperience = model.DoctorInfo.YearsOfExperience;
+                    doctor.ConsultationFee = model.DoctorInfo.ConsultationFee;
+                    doctor.LicenseNumber = model.DoctorInfo.LicenseNumber;
+                    doctor.Department = model.DoctorInfo.Department;
+                    _context.Doctors.Update(doctor);
+                    await _context.SaveChangesAsync();
+                }
+            }
+            else if (currentRole == "Patient" && model.PatientInfo != null)
+            {
+                var patient = await _context.Patients.FirstOrDefaultAsync(p => p.UserId == user.Id);
+                if (patient != null)
+                {
+                    patient.EmergencyContactName = model.PatientInfo.EmergencyContactName;
+                    patient.EmergencyContactPhone = model.PatientInfo.EmergencyContactPhone;
+                    patient.EmergencyContactRelationship = model.PatientInfo.EmergencyContactRelationship;
+                    _context.Patients.Update(patient);
+                    await _context.SaveChangesAsync();
+                }
+            }
+
+            TempData["Success"] = "Profile updated successfully!";
+            return RedirectToAction("Profile");
+        }
+
+        // POST: Change Password
+        [HttpPost]
+        [Authorize]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ChangePassword(UserProfileViewModel model)
+        {
+            var user = await _userManager.GetUserAsync(User);
+            if (user == null)
+            {
+                return RedirectToAction("Login", "Account");
+            }
+
+            // Manually validate only password fields
+            ModelState.Clear();
+            if (string.IsNullOrEmpty(model.CurrentPassword))
+            {
+                ModelState.AddModelError("CurrentPassword", "Current password is required.");
+            }
+            if (string.IsNullOrEmpty(model.NewPassword))
+            {
+                ModelState.AddModelError("NewPassword", "New password is required.");
+            }
+            if (model.NewPassword != model.ConfirmPassword)
+            {
+                ModelState.AddModelError("ConfirmPassword", "The new password and confirmation password do not match.");
+            }
+
+            var roles = await _userManager.GetRolesAsync(user);
+            var userRole = roles.FirstOrDefault();
+
+            if (!ModelState.IsValid)
+            {
+                // Reload view model properties
+                model.FirstName = user.FirstName;
+                model.LastName = user.LastName;
+                model.PhoneNumber = user.PhoneNumber;
+                model.Address = user.Address;
+                await PopulateProfileData(model, user, userRole);
+                return View("Profile", model);
+            }
+
+            var changePasswordResult = await _userManager.ChangePasswordAsync(user, model.CurrentPassword, model.NewPassword);
+            if (!changePasswordResult.Succeeded)
+            {
+                foreach (var error in changePasswordResult.Errors)
+                {
+                    ModelState.AddModelError(string.Empty, error.Description);
+                }
+
+                // Reload view model properties
+                model.FirstName = user.FirstName;
+                model.LastName = user.LastName;
+                model.PhoneNumber = user.PhoneNumber;
+                model.Address = user.Address;
+                await PopulateProfileData(model, user, userRole);
+                return View("Profile", model);
+            }
+
+            TempData["Success"] = "Password changed successfully!";
+            return RedirectToAction("Profile");
         }
     }
 }

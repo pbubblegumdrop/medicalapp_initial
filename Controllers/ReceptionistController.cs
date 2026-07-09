@@ -164,15 +164,16 @@ namespace medicalapp.Controllers
         // GET: All Appointments
         public async Task<IActionResult> AllAppointments(string status = "all")
         {
-            var query = _context.Appointments
+            IQueryable<Appointment> query = _context.Appointments
                 .Include(a => a.Patient)
                     .ThenInclude(p => p.User)
                 .Include(a => a.Doctor)
-                    .ThenInclude(d => d.User);
+                    .ThenInclude(d => d.User)
+                .Include(a => a.Invoice);
 
             if (status != "all")
             {
-                query = (Microsoft.EntityFrameworkCore.Query.IIncludableQueryable<Appointment, ApplicationUser>)query.Where(a => a.Status.ToLower() == status.ToLower());
+                query = query.Where(a => a.Status.ToLower() == status.ToLower());
             }
 
             var appointments = await query
@@ -296,8 +297,6 @@ namespace medicalapp.Controllers
             TempData["Success"] = "Patient checked out successfully!";
             return RedirectToAction("Dashboard");
         }
-
-
         [HttpPost]
         public async Task<IActionResult> RecordConsent(int id, string method)
         {
@@ -437,6 +436,12 @@ namespace medicalapp.Controllers
                 return NotFound();
             }
 
+            if (appointment.Status == "Completed" || appointment.Status == "Cancelled")
+            {
+                TempData["Error"] = "Cannot cancel an appointment that is already completed or cancelled.";
+                return RedirectToAction("AllAppointments");
+            }
+
             return View(appointment);
         }
 
@@ -449,6 +454,12 @@ namespace medicalapp.Controllers
             if (appointment == null)
             {
                 return NotFound();
+            }
+
+            if (appointment.Status == "Completed" || appointment.Status == "Cancelled")
+            {
+                TempData["Error"] = "Cannot cancel an appointment that is already completed or cancelled.";
+                return RedirectToAction("AllAppointments");
             }
 
             appointment.Status = "Cancelled";
@@ -475,6 +486,12 @@ namespace medicalapp.Controllers
             if (appointment == null)
             {
                 return NotFound();
+            }
+
+            if (appointment.Status == "Completed" || appointment.Status == "Cancelled")
+            {
+                TempData["Error"] = "Cannot reschedule an appointment that is already completed or cancelled.";
+                return RedirectToAction("AllAppointments");
             }
 
             var viewModel = new RescheduleAppointmentViewModel
@@ -507,6 +524,12 @@ namespace medicalapp.Controllers
             if (appointment == null)
             {
                 return NotFound();
+            }
+
+            if (appointment.Status == "Completed" || appointment.Status == "Cancelled")
+            {
+                TempData["Error"] = "Cannot reschedule an appointment that is already completed or cancelled.";
+                return RedirectToAction("AllAppointments");
             }
 
             // Check if the new slot is available (optional)

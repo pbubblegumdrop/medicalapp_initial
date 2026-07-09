@@ -34,7 +34,6 @@ namespace medicalapp.Controllers
                 TotalPatients = await _context.Patients.CountAsync(),
                 TotalDoctors = await _context.Doctors.CountAsync(),
                 TotalAppointments = await _context.Appointments.CountAsync(),
-                PendingVerifications = await _context.Doctors.CountAsync(d => !d.IsVerified),
                 TodayAppointments = await _context.Appointments
                     .CountAsync(a => a.AppointmentDate.Date == DateTime.Today),
                 PendingAppointments = await _context.Appointments
@@ -137,54 +136,7 @@ namespace medicalapp.Controllers
         }
 
         // GET: Pending Doctors (Verification)
-        public async Task<IActionResult> PendingDoctors()
-        {
-            var pendingDoctors = await _context.Doctors
-                .Include(d => d.User)
-                .Where(d => !d.IsVerified)
-                .ToListAsync();
 
-            return View(pendingDoctors);
-        }
-
-        // POST: Verify Doctor
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> VerifyDoctor(int id)
-        {
-            var doctor = await _context.Doctors.FindAsync(id);
-            if (doctor == null)
-            {
-                return NotFound();
-            }
-
-            doctor.IsVerified = true;
-            doctor.VerifiedAt = DateTime.Now;
-            doctor.VerifiedBy = User.Identity.Name;
-
-            await _context.SaveChangesAsync();
-
-            TempData["Success"] = $"Doctor verified successfully!";
-            return RedirectToAction("PendingDoctors");
-        }
-
-        // POST: Reject Doctor
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> RejectDoctor(int id)
-        {
-            var doctor = await _context.Doctors.FindAsync(id);
-            if (doctor == null)
-            {
-                return NotFound();
-            }
-
-            _context.Doctors.Remove(doctor);
-            await _context.SaveChangesAsync();
-
-            TempData["Success"] = "Doctor rejected and removed from the system.";
-            return RedirectToAction("PendingDoctors");
-        }
 
         // GET: Doctor Details for Admin
         public async Task<IActionResult> DoctorDetails(int id)
@@ -228,14 +180,55 @@ namespace medicalapp.Controllers
             return View(model);
         }
 
+        private readonly string _departmentsFilePath = Path.Combine(Directory.GetCurrentDirectory(), "departments.json");
+
+        private List<string> LoadDepartments()
+        {
+            if (!System.IO.File.Exists(_departmentsFilePath))
+            {
+                var defaultDepartments = new List<string>
+                {
+                    "Cardiology Department",
+                    "Pediatrics Department",
+                    "Orthopedics Department",
+                    "Neurology Department",
+                    "Dermatology Department",
+                    "Ophthalmology Department",
+                    "ENT Department",
+                    "Psychiatry Department"
+                };
+                SaveDepartments(defaultDepartments);
+                return defaultDepartments;
+            }
+
+            try
+            {
+                var json = System.IO.File.ReadAllText(_departmentsFilePath);
+                return System.Text.Json.JsonSerializer.Deserialize<List<string>>(json) ?? new List<string>();
+            }
+            catch
+            {
+                return new List<string>();
+            }
+        }
+
+        private void SaveDepartments(List<string> departments)
+        {
+            try
+            {
+                var json = System.Text.Json.JsonSerializer.Serialize(departments, new System.Text.Json.JsonSerializerOptions { WriteIndented = true });
+                System.IO.File.WriteAllText(_departmentsFilePath, json);
+            }
+            catch
+            {
+                // Log or ignore
+            }
+        }
+
         // GET: Manage Departments
         public async Task<IActionResult> Departments()
         {
-            var departments = await _context.Doctors
-                .Select(d => d.Department)
-                .Distinct()
-                .Where(d => d != null)
-                .ToListAsync();
+            var departments = LoadDepartments();
             return View(departments);
         }
 
@@ -246,7 +239,17 @@ namespace medicalapp.Controllers
         {
             if (!string.IsNullOrEmpty(departmentName))
             {
-                TempData["Success"] = $"Department '{departmentName}' added successfully!";
+                var departments = LoadDepartments();
+                if (!departments.Contains(departmentName, StringComparer.OrdinalIgnoreCase))
+                {
+                    departments.Add(departmentName);
+                    SaveDepartments(departments);
+                    TempData["Success"] = $"Department '{departmentName}' added successfully!";
+                }
+                else
+                {
+                    TempData["Error"] = $"Department '{departmentName}' already exists.";
+                }
             }
             return RedirectToAction("Departments");
         }
@@ -264,7 +267,14 @@ namespace medicalapp.Controllers
                     TempData["Error"] = $"Cannot delete '{departmentName}' - it has doctors assigned to it.";
                     return RedirectToAction("Departments");
                 }
-                TempData["Success"] = $"Department '{departmentName}' deleted successfully!";
+
+                var departments = LoadDepartments();
+                if (departments.Contains(departmentName))
+                {
+                    departments.Remove(departmentName);
+                    SaveDepartments(departments);
+                    TempData["Success"] = $"Department '{departmentName}' deleted successfully!";
+                }
             }
             return RedirectToAction("Departments");
         }

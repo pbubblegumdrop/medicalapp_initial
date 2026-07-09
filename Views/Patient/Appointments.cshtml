@@ -163,3 +163,32 @@
         .btn-danger:hover { background: #c82333; }
     </style>
 }
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            $('.filter-tab').on('click', function (e) {
+                e.preventDefault();
+                
+                // Toggle active class on tabs
+                $('.filter-tab').removeClass('active');
+                $(this).addClass('active');
+                
+                const filter = $(this).data('filter');
+                
+                if (filter === 'all') {
+                    $('.appointment-card').show();
+                } else {
+                    $('.appointment-card').each(function () {
+                        const status = $(this).find('.status-badge').text().trim();
+                        if (status.toLowerCase() === filter.toLowerCase()) {
+                            $(this).show();
+                        } else {
+                            $(this).hide();
+                        }
+                    });
+                }
+            });
+        });
+    </script>
+}
