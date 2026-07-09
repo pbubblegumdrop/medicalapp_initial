@@ -25,17 +25,13 @@
 
                 <div class="form-group">
                     <label asp-for="DoctorId"></label>
-                    <select asp-for="DoctorId" asp-items="Model.Doctors" class="form-control">
+                    <select asp-for="DoctorId" asp-items="Model.Doctors" class="form-control" id="DoctorId">
                         <option value="">-- Select Doctor --</option>
                     </select>
                     <span asp-validation-for="DoctorId" class="text-danger"></span>
                 </div>
 
-                <div class="form-group">
-                    <label asp-for="AppointmentDate"></label>
-                    <input asp-for="AppointmentDate" class="form-control" type="datetime-local" />
-                    <span asp-validation-for="AppointmentDate" class="text-danger"></span>
-                </div>
+                @await Html.PartialAsync("Appointments/_BookingSlotPicker")
 
                 <div class="form-group">
                     <label asp-for="Type"></label>
@@ -67,3 +63,17 @@
         </div>
     </div>
 </div>
+
+@section Scripts {
+    <script src="~/js/booking-slots.js" asp-append-version="true"></script>
+    <script>
+        initBookingSlots({
+            slotsUrl: '@Url.Action("GetAvailableSlots", "Receptionist")',
+            doctorSelector: '#DoctorId',
+            dateSelector: '#bookingDate',
+            slotSelector: '#bookingTimeSlot',
+            hiddenSelector: '#appointmentDateTime',
+            hintSelector: '#bookingSlotHint'
+        });
+    </script>
+}

@@ -14,17 +14,20 @@ namespace medicalapp.Controllers
         private readonly IAppointmentService _appointmentService;
         private readonly IInvoiceService _invoiceService;
         private readonly IUserService _userService;
+        private readonly IScheduleService _scheduleService;
 
         public ReceptionistController(
             UserManager<ApplicationUser> userManager,
             IAppointmentService appointmentService,
             IInvoiceService invoiceService,
-            IUserService userService)
+            IUserService userService,
+            IScheduleService scheduleService)
         {
             _userManager = userManager;
             _appointmentService = appointmentService;
             _invoiceService = invoiceService;
             _userService = userService;
+            _scheduleService = scheduleService;
         }
 
         public async Task<IActionResult> Dashboard()
@@ -39,6 +42,13 @@ namespace medicalapp.Controllers
             return View(viewModel);
         }
 
+        [HttpGet]
+        public async Task<IActionResult> GetAvailableSlots(int doctorId, DateTime date)
+        {
+            var slots = await _scheduleService.GetAvailableSlotsAsync(doctorId, date);
+            return Json(slots.Select(s => new { value = s.Value, label = s.Label }));
+        }
+
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> BookAppointment(ReceptionistBookAppointmentViewModel model)
@@ -51,7 +61,7 @@ namespace medicalapp.Controllers
 
             var user = await _userManager.GetUserAsync(User);
 
-            var appointment = await _appointmentService.BookAsync(new BookAppointmentRequest
+            var result = await _appointmentService.BookAsync(new BookAppointmentRequest
             {
                 PatientId = model.PatientId,
                 DoctorId = model.DoctorId,
@@ -62,9 +72,16 @@ namespace medicalapp.Controllers
                 CreatedBy = user?.Id ?? "system"
             });
 
-            if (appointment == null)
+            if (result.DoctorNotFound)
             {
                 ModelState.AddModelError(string.Empty, "Selected doctor not found.");
+                await _appointmentService.PopulateBookingFormAsync(model);
+                return View(model);
+            }
+
+            if (result.InvalidSlot)
+            {
+                ModelState.AddModelError(string.Empty, result.ErrorMessage ?? "The selected time slot is not available.");
                 await _appointmentService.PopulateBookingFormAsync(model);
                 return View(model);
             }
@@ -447,7 +464,7 @@ namespace medicalapp.Controllers
 
             var user = await _userManager.GetUserAsync(User);
 
-            var appointment = await _appointmentService.BookAsync(new BookAppointmentRequest
+            var result = await _appointmentService.BookAsync(new BookAppointmentRequest
             {
                 PatientId = model.PatientId,
                 DoctorId = model.DoctorId,
@@ -457,9 +474,16 @@ namespace medicalapp.Controllers
                 CreatedBy = user?.Id ?? "system"
             });
 
-            if (appointment == null)
+            if (result.DoctorNotFound)
             {
                 ModelState.AddModelError(string.Empty, "Selected doctor not found.");
+                await _appointmentService.PopulateReferredBookingNamesAsync(model);
+                return View(referredView, model);
+            }
+
+            if (result.InvalidSlot)
+            {
+                ModelState.AddModelError(string.Empty, result.ErrorMessage ?? "The selected time slot is not available.");
                 await _appointmentService.PopulateReferredBookingNamesAsync(model);
                 return View(referredView, model);
             }

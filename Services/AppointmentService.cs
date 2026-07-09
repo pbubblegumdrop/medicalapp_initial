@@ -11,11 +11,16 @@ public class AppointmentService : IAppointmentService
     private const decimal DefaultTaxRate = 0.06m;
     private readonly ApplicationDbContext _context;
     private readonly IInvoiceService _invoiceService;
+    private readonly IScheduleService _scheduleService;
 
-    public AppointmentService(ApplicationDbContext context, IInvoiceService invoiceService)
+    public AppointmentService(
+        ApplicationDbContext context,
+        IInvoiceService invoiceService,
+        IScheduleService scheduleService)
     {
         _context = context;
         _invoiceService = invoiceService;
+        _scheduleService = scheduleService;
     }
 
     public (decimal TaxAmount, decimal TotalAmount) CalculateFees(decimal consultationFee, decimal taxRate = DefaultTaxRate)
@@ -44,7 +49,7 @@ public class AppointmentService : IAppointmentService
             cancellationToken);
     }
 
-    public async Task<Appointment?> BookAsync(BookAppointmentRequest request, CancellationToken cancellationToken = default)
+    public async Task<BookAppointmentResult> BookAsync(BookAppointmentRequest request, CancellationToken cancellationToken = default)
     {
         var doctor = await _context.Doctors
             .AsNoTracking()
@@ -52,7 +57,19 @@ public class AppointmentService : IAppointmentService
 
         if (doctor == null)
         {
-            return null;
+            return BookAppointmentResult.DoctorNotFoundResult();
+        }
+
+        var validation = await _scheduleService.ValidateSlotAsync(
+            request.DoctorId,
+            request.AppointmentDate,
+            request.DurationMinutes,
+            cancellationToken: cancellationToken);
+
+        if (!validation.IsValid)
+        {
+            return BookAppointmentResult.InvalidSlotResult(
+                validation.ErrorMessage ?? "The selected time slot is not available.");
         }
 
         var startTime = request.AppointmentDate.TimeOfDay;
@@ -85,7 +102,7 @@ public class AppointmentService : IAppointmentService
         _context.Appointments.Add(appointment);
         await _context.SaveChangesAsync(cancellationToken);
 
-        return appointment;
+        return BookAppointmentResult.Succeeded(appointment);
     }
 
     public async Task<RescheduleResult> RescheduleAsync(
@@ -116,15 +133,16 @@ public class AppointmentService : IAppointmentService
             return RescheduleResult.StatusNotAllowed();
         }
 
-        var hasConflict = await HasSlotConflictAsync(
+        var newDateTime = request.NewAppointmentDate.Date.Add(request.NewStartTime);
+        var durationMinutes = (int)Math.Max(1, (request.NewEndTime - request.NewStartTime).TotalMinutes);
+        var validation = await _scheduleService.ValidateSlotAsync(
             appointment.DoctorId,
+            newDateTime,
+            durationMinutes,
             appointment.Id,
-            request.NewAppointmentDate,
-            request.NewStartTime,
-            request.NewEndTime,
             cancellationToken);
 
-        if (hasConflict)
+        if (!validation.IsValid)
         {
             return RescheduleResult.Conflict();
         }

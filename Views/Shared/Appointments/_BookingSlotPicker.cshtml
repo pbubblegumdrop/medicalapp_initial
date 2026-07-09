@@ -1,0 +1,18 @@
+<div class="booking-slot-picker">
+    <div class="form-group">
+        <label for="bookingDate">Appointment Date</label>
+        <input type="date"
+               id="bookingDate"
+               class="form-control"
+               min="@DateTime.Today.ToString("yyyy-MM-dd")" />
+    </div>
+    <div class="form-group">
+        <label for="bookingTimeSlot">Available Time</label>
+        <select id="bookingTimeSlot" class="form-control" disabled>
+            <option value="">Select a doctor and date first</option>
+        </select>
+        <small class="text-muted" id="bookingSlotHint">Available slots follow the doctor's weekly clinic schedule.</small>
+    </div>
+    @Html.Hidden("AppointmentDate", null, new { id = "appointmentDateTime" })
+    @Html.ValidationMessage("AppointmentDate", null, new { @class = "text-danger" })
+</div>
