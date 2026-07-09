@@ -1,0 +1,52 @@
+@{
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString();
+    var action = ViewContext.RouteData.Values["action"]?.ToString();
+    var isReceptionist = controller == "Receptionist";
+    var isScheduleActive = isReceptionist && action is "AllAppointments" or "AppointmentDetails" or "BookAppointment" or "BookReferredAppointment" or "RescheduleAppointment" or "CancelAppointment";
+    var isRecordsActive = isReceptionist && action is "PatientLookup" or "RegisterPatient" or "PatientDetails" or "UpdatePatient" or "Invoices" or "InvoiceDetails" or "GenerateInvoice";
+}
+
+<li>
+    <a href="@Url.Action("Dashboard", "Receptionist")" class="@(isReceptionist && action == "Dashboard" ? "active" : "")">
+        <i class="fas fa-th-large"></i> Dashboard
+    </a>
+</li>
+<li class="dropdown @(isScheduleActive ? "nav-group-active" : "")">
+    <a class="dropdown-toggle" href="#" aria-haspopup="true" aria-expanded="false">
+        <i class="fas fa-calendar-alt"></i> Schedule <i class="fas fa-chevron-down nav-chevron"></i>
+    </a>
+    <ul class="dropdown-menu">
+        <li>
+            <a href="@Url.Action("AllAppointments", "Receptionist")" class="@(isReceptionist && action is "AllAppointments" or "AppointmentDetails" or "RescheduleAppointment" or "CancelAppointment" ? "active" : "")">
+                <i class="fas fa-list"></i> All Appointments
+            </a>
+        </li>
+        <li>
+            <a href="@Url.Action("BookAppointment", "Receptionist")" class="@(isReceptionist && action is "BookAppointment" or "BookReferredAppointment" ? "active" : "")">
+                <i class="fas fa-plus-circle"></i> Book Appointment
+            </a>
+        </li>
+    </ul>
+</li>
+<li class="dropdown @(isRecordsActive ? "nav-group-active" : "")">
+    <a class="dropdown-toggle" href="#" aria-haspopup="true" aria-expanded="false">
+        <i class="fas fa-folder-open"></i> Records <i class="fas fa-chevron-down nav-chevron"></i>
+    </a>
+    <ul class="dropdown-menu">
+        <li>
+            <a href="@Url.Action("PatientLookup", "Receptionist")" class="@(isReceptionist && action is "PatientLookup" or "PatientDetails" or "UpdatePatient" ? "active" : "")">
+                <i class="fas fa-search"></i> Patient Lookup
+            </a>
+        </li>
+        <li>
+            <a href="@Url.Action("RegisterPatient", "Receptionist")" class="@(isReceptionist && action == "RegisterPatient" ? "active" : "")">
+                <i class="fas fa-user-plus"></i> Register Patient
+            </a>
+        </li>
+        <li>
+            <a href="@Url.Action("Invoices", "Receptionist")" class="@(isReceptionist && action is "Invoices" or "InvoiceDetails" or "GenerateInvoice" ? "active" : "")">
+                <i class="fas fa-file-invoice-dollar"></i> Invoices
+            </a>
+        </li>
+    </ul>
+</li>

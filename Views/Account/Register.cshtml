@@ -1,13 +1,14 @@
 @model medicalapp.Models.ViewModels.RegisterViewModel
 
 @{
+    ViewData["PageCss"] = "~/css/pages/account.css";
     ViewData["Title"] = "Register - MediCloud";
     Layout = "_Layout";
 }
 
 <section class="auth-section">
     <div class="container">
-        <div class="auth-box">
+        <div class="auth-box auth-box--wide">
             <h2>Create Account</h2>
             <p>Register as a patient to access our services.</p>
 
@@ -121,81 +122,3 @@
         </div>
     </div>
 </section>
-
-@section Styles {
-    <style>
-        .auth-section {
-            padding: 60px 0;
-            background: #f4f6f9;
-            min-height: 70vh;
-        }
-        .auth-box {
-            max-width: 500px;
-            margin: 0 auto;
-            background: white;
-            padding: 40px;
-            border-radius: 12px;
-            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
-        }
-        .auth-box h2 {
-            margin-bottom: 5px;
-            color: #003366;
-        }
-        .auth-box p {
-            color: #666;
-            margin-bottom: 20px;
-        }
-        .form-group {
-            margin-bottom: 15px;
-        }
-        .form-row {
-            display: flex;
-            gap: 15px;
-        }
-        .form-row .half {
-            flex: 1;
-        }
-        .form-control {
-            width: 100%;
-            padding: 10px 12px;
-            border: 1px solid #ddd;
-            border-radius: 8px;
-            font-size: 14px;
-        }
-        .form-control:focus {
-            outline: none;
-            border-color: #0056a7;
-        }
-        .btn-block {
-            width: 100%;
-            padding: 12px;
-            margin-top: 10px;
-        }
-        .auth-links {
-            text-align: center;
-            margin-top: 20px;
-        }
-        .auth-links a {
-            color: #0056a7;
-            text-decoration: none;
-        }
-        .text-danger {
-            color: #dc3545;
-            font-size: 13px;
-        }
-        .form-check {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-        .form-check-input {
-            width: 18px;
-            height: 18px;
-        }
-        .form-check-label {
-            margin: 0;
-        }
-    </style>
-
-    
-}

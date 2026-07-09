@@ -1,0 +1,106 @@
+/* Receptionist patient lookup */
+
+.lookup-container {
+    padding: 40px 0;
+}
+
+.lookup-container h2 {
+    color: #003366;
+    margin-bottom: 5px;
+}
+
+.lookup-container .patient-header,
+.lookup-container .patient-item {
+    grid-template-columns: 1.5fr 1.2fr 1.2fr 1.5fr 1.5fr;
+}
+
+.patient-phone { color: #333; }
+.patient-email { color: #333; font-size: 0.9rem; }
+
+@media (max-width: 768px) {
+    .lookup-container .patient-header,
+    .lookup-container .patient-item {
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+    }
+
+    .form-row { flex-direction: column; }
+    .form-row .half { width: 100%; }
+}
+
+/* Register / update patient */
+.register-container,
+.update-container { padding: 40px 0; }
+
+.register-container h2,
+.update-container h2 { color: #003366; margin-bottom: 5px; }
+
+.register-card,
+.update-card {
+    background: white;
+    padding: 30px;
+    border-radius: 12px;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+    max-width: 700px;
+    margin-top: 25px;
+}
+
+.register-container hr {
+    margin: 20px 0;
+    border: 0;
+    border-top: 1px solid #eee;
+}
+
+.register-container h4 { color: #003366; margin-bottom: 10px; }
+
+.form-control[readonly] {
+    background: #f4f6f9;
+    color: #666;
+    cursor: not-allowed;
+}
+
+/* Patient details */
+.receptionist-container .details-card,
+.details-container.receptionist-details .details-card {
+    max-width: 700px;
+}
+
+.receptionist-details .details-grid {
+    gap: 12px 25px;
+    margin-bottom: 25px;
+}
+
+.receptionist-details .action-buttons {
+    padding-top: 20px;
+    border-top: 1px solid #eee;
+}
+
+/* Patient consent */
+.consent-container { padding: 40px 0; }
+.consent-container h2 { color: #003366; margin-bottom: 5px; }
+
+.consent-card {
+    background: white;
+    padding: 30px;
+    border-radius: 12px;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+    max-width: 600px;
+    margin: 20px auto;
+}
+
+.patient-info {
+    background: #f8f9fa;
+    padding: 15px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+}
+
+.patient-info p { margin: 5px 0; }
+
+.consent-text {
+    padding: 15px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    background: #fff;
+}

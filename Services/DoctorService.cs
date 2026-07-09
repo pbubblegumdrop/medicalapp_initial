@@ -80,7 +80,9 @@ public class DoctorService : IDoctorService
             TodayCount = await _context.Appointments
                 .CountAsync(a => a.DoctorId == doctorId && a.AppointmentDate.Date == today && a.Status != "Cancelled", cancellationToken),
             PendingCount = await _context.Appointments
-                .CountAsync(a => a.DoctorId == doctorId && a.Status == "Pending", cancellationToken)
+                .CountAsync(a => a.DoctorId == doctorId && a.Status == "Pending", cancellationToken),
+            PendingReportRequests = await _context.MedicalReportRequests
+                .CountAsync(r => r.DoctorId == doctorId && r.Status == "Pending", cancellationToken)
         };
 
         return new DoctorDashboardData
@@ -255,7 +257,7 @@ public class DoctorService : IDoctorService
         return await _context.MedicalReportRequests
             .Include(r => r.Patient)
                 .ThenInclude(p => p.User)
-            .Where(r => r.DoctorId == doctorId || r.DoctorId == null)
+            .Where(r => r.DoctorId == doctorId)
             .OrderByDescending(r => r.RequestDate)
             .ToListAsync(cancellationToken);
     }
@@ -271,7 +273,7 @@ public class DoctorService : IDoctorService
                 .ThenInclude(p => p.User)
             .FirstOrDefaultAsync(r => r.Id == requestId, cancellationToken);
 
-        if (request == null)
+        if (request == null || request.DoctorId != doctorId)
         {
             return null;
         }
@@ -305,6 +307,7 @@ public class DoctorService : IDoctorService
 
     public async Task<DoctorMutationResult> ApproveReportRequestAsync(
         int requestId,
+        int doctorId,
         string approvedBy,
         string reportContent,
         string summary,
@@ -314,6 +317,16 @@ public class DoctorService : IDoctorService
         if (request == null)
         {
             return DoctorMutationResult.NotFoundResult();
+        }
+
+        if (request.DoctorId != doctorId)
+        {
+            return DoctorMutationResult.ForbiddenResult();
+        }
+
+        if (request.Status != "Pending")
+        {
+            return DoctorMutationResult.ForbiddenResult();
         }
 
         request.Status = "Approved";
@@ -328,6 +341,7 @@ public class DoctorService : IDoctorService
 
     public async Task<RejectReportRequestViewModel?> GetRejectReportViewModelAsync(
         int requestId,
+        int doctorId,
         CancellationToken cancellationToken = default)
     {
         var request = await _context.MedicalReportRequests
@@ -335,7 +349,7 @@ public class DoctorService : IDoctorService
                 .ThenInclude(p => p.User)
             .FirstOrDefaultAsync(r => r.Id == requestId, cancellationToken);
 
-        if (request == null)
+        if (request == null || request.DoctorId != doctorId)
         {
             return null;
         }
@@ -350,6 +364,7 @@ public class DoctorService : IDoctorService
 
     public async Task<DoctorMutationResult> RejectReportRequestAsync(
         int requestId,
+        int doctorId,
         string approvedBy,
         string rejectionReason,
         CancellationToken cancellationToken = default)
@@ -358,6 +373,16 @@ public class DoctorService : IDoctorService
         if (request == null)
         {
             return DoctorMutationResult.NotFoundResult();
+        }
+
+        if (request.DoctorId != doctorId)
+        {
+            return DoctorMutationResult.ForbiddenResult();
+        }
+
+        if (request.Status != "Pending")
+        {
+            return DoctorMutationResult.ForbiddenResult();
         }
 
         request.Status = "Rejected";

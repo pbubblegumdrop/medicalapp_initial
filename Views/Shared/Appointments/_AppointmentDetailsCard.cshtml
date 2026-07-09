@@ -1,0 +1,115 @@
+@model medicalapp.Models.ViewModels.AppointmentDetailsViewModel
+
+<div class="details-container">
+    <div class="container">
+        <h2>Appointment Details</h2>
+        @await Html.PartialAsync("_TempDataAlerts")
+
+        <div class="details-card">
+            @if (Model.ShowDoctorSection)
+            {
+                <div class="section">
+                    <h3>Doctor Information</h3>
+                    <div class="details-grid">
+                        <div class="detail-item">
+                            <span class="detail-label">Doctor</span>
+                            <span class="detail-value">@Model.DoctorName</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Specialization</span>
+                            <span class="detail-value">@(Model.DoctorSpecialization ?? "—")</span>
+                        </div>
+                    </div>
+                </div>
+            }
+
+            <div class="section">
+                <h3>Appointment Information</h3>
+                <div class="details-grid">
+                    @if (Model.ShowPatientSection)
+                    {
+                        <div class="detail-item">
+                            <span class="detail-label">Patient</span>
+                            <span class="detail-value">@Model.PatientName</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Doctor</span>
+                            <span class="detail-value">@Model.DoctorName</span>
+                        </div>
+                    }
+                    <div class="detail-item">
+                        <span class="detail-label">Date</span>
+                        <span class="detail-value">@Model.AppointmentDate.ToString("dd MMM yyyy")</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Time</span>
+                        <span class="detail-value">@Model.StartTime.ToString(@"hh\:mm") - @Model.EndTime.ToString(@"hh\:mm")</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Status</span>
+                        @await Html.PartialAsync("_StatusBadge", Model.Status)
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Type</span>
+                        <span class="detail-value">@Model.Type</span>
+                    </div>
+                    <div class="detail-item full-width">
+                        <span class="detail-label">Reason for Visit</span>
+                        <span class="detail-value">@Model.ReasonForVisit</span>
+                    </div>
+                    <div class="detail-item full-width">
+                        <span class="detail-label">Symptoms</span>
+                        <span class="detail-value">@(string.IsNullOrEmpty(Model.Symptoms) ? "None reported" : Model.Symptoms)</span>
+                    </div>
+                </div>
+            </div>
+
+            @if (Model.ShowClinicalSummary)
+            {
+                <div class="section">
+                    <h3>Clinical Summary</h3>
+                    <div class="details-grid">
+                        <div class="detail-item full-width">
+                            <span class="detail-label">Diagnosis</span>
+                            <span class="detail-value">@Model.Diagnosis</span>
+                        </div>
+                        <div class="detail-item full-width">
+                            <span class="detail-label">Treatment Plan</span>
+                            <span class="detail-value">@Model.TreatmentPlan</span>
+                        </div>
+                        <div class="detail-item full-width">
+                            <span class="detail-label">Clinical Notes</span>
+                            <span class="detail-value">@Model.ClinicalNotes</span>
+                        </div>
+                    </div>
+                </div>
+            }
+
+            @if (Model.Prescriptions.Any())
+            {
+                <div class="section">
+                    <h3>Prescriptions</h3>
+                    @await Html.PartialAsync("_PrescriptionList", Model.Prescriptions)
+                </div>
+            }
+
+            <div class="section action-section">
+                <div class="action-buttons">
+                    @if (Model.CanReschedule)
+                    {
+                        <a href="@Url.Action("RescheduleAppointment", new { id = Model.Id })" class="btn btn-primary">
+                            <i class="fas fa-calendar-alt"></i> Reschedule
+                        </a>
+                    }
+                    @if (Model.CanCancel)
+                    {
+                        <a href="@Url.Action("CancelAppointment", new { id = Model.Id })" class="btn btn-danger">
+                            <i class="fas fa-times"></i> Cancel
+                        </a>
+                    }
+                    <a href="@Url.Action(Model.BackAction)" class="btn btn-outline">@Model.BackLabel</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

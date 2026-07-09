@@ -1,0 +1,36 @@
+@model medicalapp.Models.ViewModels.InvoiceDetailsViewModel
+
+@if (Model.ShowPaymentActions && Model.Status == "Unpaid")
+{
+    <form asp-action="MarkInvoiceAsPaid" method="post" class="payment-form">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="id" value="@Model.Id" />
+
+        <div class="payment-method-selector">
+            <label for="paymentMethod-@Model.Id">Payment Method</label>
+            <select id="paymentMethod-@Model.Id" name="paymentMethod" class="form-control" required>
+                <option value="">-- Select Payment Method --</option>
+                @if (Model.UseExtendedPaymentMethods)
+                {
+                    <option value="Cash">Cash</option>
+                    <option value="Credit Card">Credit Card</option>
+                    <option value="Debit Card">Debit Card</option>
+                    <option value="Online Banking">Online Banking (FPX/DuitNow)</option>
+                    <option value="TNG eWallet">Touch 'n Go eWallet</option>
+                    <option value="Insurance">Insurance (Takaful/MediCard)</option>
+                    <option value="Corporate Account">Corporate Account</option>
+                }
+                else
+                {
+                    <option value="Cash">Cash</option>
+                    <option value="Credit Card">Credit Card</option>
+                    <option value="Online Banking">Online Banking</option>
+                }
+            </select>
+        </div>
+
+        <button type="submit" class="btn btn-success">
+            <i class="fas fa-check"></i> Mark as Paid
+        </button>
+    </form>
+}

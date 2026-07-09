@@ -1,6 +1,7 @@
 @model medicalapp.Models.PatientConsent
 
 @{
+    ViewData["PageCss"] = "~/css/pages/receptionist.css";
     ViewData["Title"] = "Patient Consent - MediCloud";
     Layout = "_Layout";
 }
@@ -44,65 +45,3 @@
         </div>
     </div>
 </div>
-
-@section Styles {
-    <style>
-        .consent-container { padding: 40px 0; }
-        .consent-container h2 { color: #003366; margin-bottom: 5px; }
-
-        .consent-card {
-            background: white;
-            padding: 30px;
-            border-radius: 12px;
-            box-shadow: 0 5px 20px rgba(0,0,0,0.08);
-            max-width: 600px;
-            margin: 20px auto;
-        }
-
-        .patient-info {
-            background: #f8f9fa;
-            padding: 15px;
-            border-radius: 8px;
-            margin-bottom: 20px;
-        }
-
-        .patient-info p { margin: 5px 0; }
-
-        .consent-text {
-            padding: 15px;
-            border: 1px solid #ddd;
-            border-radius: 8px;
-            margin-bottom: 20px;
-            background: #fff;
-        }
-
-        .form-group { margin-bottom: 15px; }
-
-        .form-control {
-            width: 100%;
-            padding: 10px 12px;
-            border: 1px solid #ddd;
-            border-radius: 8px;
-            font-size: 14px;
-        }
-
-        .btn {
-            padding: 10px 20px;
-            border-radius: 8px;
-            text-decoration: none;
-            font-weight: 600;
-            cursor: pointer;
-            border: none;
-        }
-
-        .btn-success { background: #28a745; color: white; }
-        .btn-success:hover { background: #218838; }
-
-        .alert {
-            padding: 12px 20px;
-            border-radius: 8px;
-            margin-bottom: 20px;
-        }
-        .alert-success { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
-    </style>
-}

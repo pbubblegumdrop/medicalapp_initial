@@ -69,24 +69,6 @@ namespace medicalapp.Controllers
             return RedirectToAction("UserDetails", new { id = userId });
         }
 
-        public IActionResult Settings()
-        {
-            return View(_adminService.GetSettings());
-        }
-
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public IActionResult Settings(SystemSettingsViewModel model)
-        {
-            if (ModelState.IsValid && _adminService.TryUpdateSettings(model))
-            {
-                TempData["Success"] = "Settings updated successfully!";
-                return RedirectToAction("Settings");
-            }
-
-            return View(model);
-        }
-
         public async Task<IActionResult> Departments()
         {
             var departments = await _adminService.GetDepartmentsAsync();
@@ -244,27 +226,26 @@ namespace medicalapp.Controllers
 
         public async Task<IActionResult> Invoices(string status = "All", string lhdnStatus = "All")
         {
-            var invoices = await _invoiceService.GetInvoicesAsync(new InvoiceListFilter
-            {
-                Status = status,
-                LhdnStatus = lhdnStatus
-            });
+            var viewModel = await _invoiceService.GetListPageAsync(
+                new InvoiceListFilter
+                {
+                    Status = status,
+                    LhdnStatus = lhdnStatus
+                },
+                InvoiceListPageKind.Admin);
 
-            ViewBag.SelectedStatus = status;
-            ViewBag.SelectedLhdnStatus = lhdnStatus;
-
-            return View(invoices);
+            return View(viewModel);
         }
 
         public async Task<IActionResult> InvoiceDetails(int id)
         {
-            var invoice = await _invoiceService.GetByIdAsync(id);
-            if (invoice == null)
+            var viewModel = await _invoiceService.GetDetailsPageAsync(id, InvoiceDetailsPageKind.Admin);
+            if (viewModel == null)
             {
                 return NotFound();
             }
 
-            return View(invoice);
+            return View(viewModel);
         }
 
         [HttpPost]

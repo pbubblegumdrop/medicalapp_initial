@@ -13,10 +13,13 @@ $(document).ready(function () {
         const $parent = $(this).parent('.dropdown');
         
         // Close other dropdowns
-        $('.dropdown').not($parent).removeClass('active');
+        $('.dropdown').not($parent).removeClass('active')
+            .find('.dropdown-toggle').attr('aria-expanded', 'false');
         
         // Toggle current dropdown
         $parent.toggleClass('active');
+        const isOpen = $parent.hasClass('active');
+        $(this).attr('aria-expanded', isOpen ? 'true' : 'false');
     });
 
     // Close menus when clicking outside
@@ -25,7 +28,8 @@ $(document).ready(function () {
             $('.nav-links').removeClass('show');
         }
         if (!$(e.target).closest('.dropdown').length) {
-            $('.dropdown').removeClass('active');
+            $('.dropdown').removeClass('active')
+                .find('.dropdown-toggle').attr('aria-expanded', 'false');
         }
     });
 });

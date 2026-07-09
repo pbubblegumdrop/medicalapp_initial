@@ -63,6 +63,20 @@ public interface IUserService
         CreateMedicalReportRequest request,
         CancellationToken cancellationToken = default);
 
+    Task<List<MedicalReportRequest>> GetMedicalReportRequestsForPatientAsync(
+        int patientId,
+        CancellationToken cancellationToken = default);
+
+    Task<PatientMedicalReportDetailsViewModel?> GetMedicalReportDetailsForPatientAsync(
+        int patientId,
+        int requestId,
+        CancellationToken cancellationToken = default);
+
+    Task<MedicalReportRequest?> GetApprovedMedicalReportForDownloadAsync(
+        int patientId,
+        int requestId,
+        CancellationToken cancellationToken = default);
+
     Task<PublicDoctorSearchResult> SearchPublicDoctorsAsync(
         string? searchTerm = null,
         string? specialty = null,

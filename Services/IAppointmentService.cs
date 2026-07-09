@@ -200,9 +200,7 @@ public sealed class StaffAppointmentResult
 
 public sealed class ReceptionistDashboardData
 {
-    public List<Appointment> TodayAppointments { get; init; } = new();
-    public int PendingCount { get; init; }
-    public int TodayCount { get; init; }
+    public ReceptionistDashboardViewModel ViewModel { get; init; } = new();
 }
 
 public sealed class RescheduleFormResult

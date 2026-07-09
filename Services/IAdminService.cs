@@ -20,10 +20,6 @@ public interface IAdminService
     Task<NcdDashboardData> GetNcdDashboardAsync(CancellationToken cancellationToken = default);
 
     Task<FollowUpResult> SendFollowUpAsync(int patientId, CancellationToken cancellationToken = default);
-
-    SystemSettingsViewModel GetSettings();
-
-    bool TryUpdateSettings(SystemSettingsViewModel model);
 }
 
 public sealed class DepartmentMutationResult

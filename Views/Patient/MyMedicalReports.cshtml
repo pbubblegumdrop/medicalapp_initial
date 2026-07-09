@@ -1,0 +1,75 @@
+@model List<medicalapp.Models.MedicalReportRequest>
+
+@{
+    ViewData["PageCss"] = "~/css/pages/patient.css";
+    ViewData["Title"] = "My Medical Reports - MediCloud";
+    Layout = "_Layout";
+}
+
+<div class="requests-container">
+    <div class="container">
+        <h2>📄 My Medical Reports</h2>
+        <p class="text-muted">Track your report requests and download approved reports.</p>
+        @await Html.PartialAsync("_TempDataAlerts")
+
+        <div class="quick-actions" style="margin-bottom: 20px;">
+            <a href="@Url.Action("RequestMedicalReport")" class="btn btn-primary">
+                <i class="fas fa-plus-circle"></i> New Request
+            </a>
+        </div>
+
+        @if (Model.Any())
+        {
+            <div class="request-list">
+                @foreach (var request in Model)
+                {
+                    <div class="request-card">
+                        <div class="request-header">
+                            <span class="patient-name">
+                                <i class="fas fa-user-md"></i>
+                                @(request.Doctor?.User != null
+                                    ? $"Dr. {request.Doctor.User.FirstName} {request.Doctor.User.LastName}"
+                                    : "Unknown Doctor")
+                            </span>
+                            <span class="request-status status-@request.Status.ToLower()">@request.Status</span>
+                            <span class="request-date">@request.RequestDate.ToString("dd MMM yyyy")</span>
+                        </div>
+
+                        <div class="request-body">
+                            <p><strong>Reason:</strong> @request.Reason</p>
+                            @if (request.Status == "Approved" && !string.IsNullOrWhiteSpace(request.ReportSummary))
+                            {
+                                <p><strong>Summary:</strong> @request.ReportSummary</p>
+                            }
+                            @if (request.Status == "Rejected" && !string.IsNullOrWhiteSpace(request.RejectionReason))
+                            {
+                                <p><strong>Rejection Reason:</strong> @request.RejectionReason</p>
+                            }
+                        </div>
+
+                        <div class="request-actions">
+                            <a href="@Url.Action("MedicalReportDetails", new { id = request.Id })" class="btn btn-outline">
+                                <i class="fas fa-eye"></i> View Details
+                            </a>
+                            @if (request.Status == "Approved")
+                            {
+                                <a href="@Url.Action("DownloadMedicalReport", new { id = request.Id })" class="btn btn-success">
+                                    <i class="fas fa-file-pdf"></i> Download PDF
+                                </a>
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+        else
+        {
+            @await Html.PartialAsync("_EmptyState", new EmptyStateViewModel
+            {
+                Message = "You haven't requested any medical reports yet.",
+                LinkUrl = Url.Action("RequestMedicalReport"),
+                LinkText = "Request a report"
+            })
+        }
+    </div>
+</div>

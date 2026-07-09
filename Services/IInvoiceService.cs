@@ -1,4 +1,5 @@
 using medicalapp.Models;
+using medicalapp.Models.ViewModels;
 
 namespace medicalapp.Services;
 
@@ -21,8 +22,19 @@ public interface IInvoiceService
         InvoiceListFilter filter,
         CancellationToken cancellationToken = default);
 
+    Task<InvoiceListViewModel> GetListPageAsync(
+        InvoiceListFilter filter,
+        InvoiceListPageKind pageKind,
+        CancellationToken cancellationToken = default);
+
     Task<Invoice?> GetByIdAsync(
         int id,
+        int? patientId = null,
+        CancellationToken cancellationToken = default);
+
+    Task<InvoiceDetailsViewModel?> GetDetailsPageAsync(
+        int id,
+        InvoiceDetailsPageKind pageKind,
         int? patientId = null,
         CancellationToken cancellationToken = default);
 }

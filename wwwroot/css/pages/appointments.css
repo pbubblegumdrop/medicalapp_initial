@@ -1,0 +1,113 @@
+/* Appointment booking & reschedule forms */
+
+.booking-container {
+    padding: 40px 0;
+}
+
+.booking-container h2 {
+    color: #003366;
+    margin-bottom: 5px;
+}
+
+.text-danger {
+    color: #dc3545;
+    font-size: 0.9rem;
+}
+
+.form-step {
+    margin-bottom: 30px;
+    padding-bottom: 25px;
+    border-bottom: 1px solid #eee;
+}
+
+.form-step:last-child {
+    border-bottom: none;
+    margin-bottom: 0;
+    padding-bottom: 0;
+}
+
+.form-step h4 {
+    color: #003366;
+    margin-bottom: 15px;
+    font-size: 1.1rem;
+}
+
+.form-text {
+    color: #666;
+    font-size: 0.85rem;
+}
+
+.summary {
+    background: #f8f9fa;
+    padding: 20px !important;
+    border-radius: 10px;
+    border-bottom: none !important;
+}
+
+.summary-grid {
+    display: grid;
+    gap: 10px;
+}
+
+.summary-item {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 0;
+    border-bottom: 1px solid #eee;
+}
+
+.summary-item.total {
+    border-bottom: none;
+    font-weight: 700;
+    font-size: 1.1rem;
+}
+
+.summary-label { color: #666; }
+.summary-value { color: #003366; font-weight: 600; }
+.summary-item.total .summary-value { color: #0056a7; font-size: 1.3rem; }
+
+.btn-lg {
+    padding: 12px 30px;
+    font-size: 1rem;
+}
+
+.booking-card {
+    max-width: 700px;
+}
+
+.reschedule-container {
+    padding: 40px 0;
+}
+
+.reschedule-container h2 {
+    color: #003366;
+    margin-bottom: 5px;
+}
+
+.reschedule-card {
+    background: white;
+    padding: 30px;
+    border-radius: 12px;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+    max-width: 600px;
+    margin-top: 25px;
+}
+
+.current-info {
+    background: #f8f9fa;
+    padding: 15px 20px;
+    border-radius: 8px;
+    margin-bottom: 25px;
+}
+
+.current-info h4 {
+    color: #003366;
+    margin-bottom: 10px;
+    font-size: 1rem;
+}
+
+.info-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px 20px;
+}

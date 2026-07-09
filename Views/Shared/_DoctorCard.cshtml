@@ -1,0 +1,29 @@
+@model medicalapp.Models.Doctor
+
+<div class="doctor-card">
+    <div class="doctor-image">
+        <i class="fas fa-user-md"></i>
+    </div>
+    <div class="doctor-info">
+        <h3>Dr. @Model.User?.FirstName @Model.User?.LastName</h3>
+        <p class="specialty">@Model.Specialization</p>
+        <p class="experience">@Model.YearsOfExperience years experience</p>
+        <p class="location"><i class="fas fa-hospital"></i> @Model.Department</p>
+        <p class="fee">Consultation: RM @Model.ConsultationFee.ToString("F2")</p>
+
+        @if (!User.Identity!.IsAuthenticated)
+        {
+            <a href="@Url.Action("Login", "Account", new { ReturnUrl = Url.Action("BookAppointment", "Patient", new { doctorId = Model.Id }) })"
+               class="btn btn-primary btn-block">
+                <i class="fas fa-calendar-alt"></i> Book Appointment
+            </a>
+        }
+        else if (User.IsInRole("Patient"))
+        {
+            <a href="@Url.Action("BookAppointment", "Patient", new { doctorId = Model.Id })"
+               class="btn btn-primary btn-block">
+                <i class="fas fa-calendar-alt"></i> Book Appointment
+            </a>
+        }
+    </div>
+</div>

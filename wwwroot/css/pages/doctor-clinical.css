@@ -1,0 +1,342 @@
+/* Doctor clinical pages */
+
+.details-card--wide { max-width: 800px; }
+
+.details-card .detail-item { margin-bottom: 2px; }
+
+.clinical-section {
+    background: #f8f9fa;
+    padding: 20px;
+    border-radius: 10px;
+}
+
+.doctor-container .action-buttons { flex-wrap: wrap; }
+
+@media (max-width: 768px) {
+    .doctor-container .action-buttons { flex-direction: column; }
+    .doctor-container .action-buttons .btn { width: 100%; justify-content: center; }
+}
+
+/* EMR — Patient History */
+.emr-container { padding: 30px 0; }
+
+.emr-container .patient-header {
+    background: white;
+    padding: 25px 30px;
+    border-radius: 12px;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+    display: flex;
+    align-items: center;
+    gap: 25px;
+    flex-wrap: wrap;
+    margin-bottom: 25px;
+}
+
+.patient-avatar i {
+    font-size: 4rem;
+    color: #0056a7;
+}
+
+.emr-container .patient-info h2 {
+    color: #003366;
+    margin-bottom: 5px;
+}
+
+.patient-meta {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+    color: #666;
+    font-size: 0.9rem;
+}
+
+.patient-meta span i {
+    margin-right: 5px;
+    color: #0056a7;
+}
+
+.emr-container .patient-stats {
+    display: flex;
+    gap: 30px;
+    margin-left: auto;
+}
+
+.stat-item { text-align: center; }
+
+.emr-container .stat-number {
+    display: block;
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: #003366;
+}
+
+.emr-container .stat-label {
+    font-size: 0.8rem;
+    color: #666;
+}
+
+.tab-navigation {
+    display: flex;
+    gap: 5px;
+    background: white;
+    padding: 8px 20px;
+    border-radius: 10px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+    margin-bottom: 25px;
+    flex-wrap: wrap;
+}
+
+.tab-link {
+    padding: 10px 20px;
+    color: #666;
+    text-decoration: none;
+    border-radius: 8px;
+    transition: all 0.3s;
+    font-weight: 500;
+}
+
+.tab-link:hover {
+    background: #f4f6f9;
+    color: #003366;
+}
+
+.tab-link.active {
+    background: #0056a7;
+    color: white;
+}
+
+.tab-pane { display: none; }
+.tab-pane.active { display: block; }
+.tab-pane h4 { color: #003366; margin-bottom: 20px; }
+
+.emr-container .profile-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 20px;
+}
+
+.emr-container .profile-card {
+    background: white;
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+}
+
+.emr-container .profile-card h4 {
+    color: #003366;
+    margin-bottom: 15px;
+    font-size: 1rem;
+    border-bottom: 1px solid #eee;
+    padding-bottom: 10px;
+}
+
+.emr-container .profile-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 0;
+    border-bottom: 1px solid #f4f6f9;
+}
+
+.emr-container .profile-row .label { color: #666; font-weight: 500; }
+.emr-container .profile-row .value { color: #003366; font-weight: 500; }
+
+.visits-list,
+.emr-container .prescriptions-list {
+    display: grid;
+    gap: 15px;
+}
+
+.visit-card,
+.emr-container .prescription-card {
+    background: white;
+    padding: 18px 20px;
+    border-radius: 10px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+}
+
+.visit-header,
+.rx-header {
+    display: flex;
+    gap: 20px;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+}
+
+.visit-date { font-weight: 600; color: #003366; }
+.visit-doctor { color: #0056a7; }
+
+.visit-body,
+.rx-body {
+    display: grid;
+    gap: 6px;
+    font-size: 0.95rem;
+    color: #333;
+}
+
+.visit-body strong,
+.rx-body strong { color: #003366; }
+
+.visit-private-notes {
+    background: #fff3cd;
+    padding: 10px 14px;
+    border-radius: 6px;
+    border-left: 4px solid #ffc107;
+    margin-top: 8px;
+    color: #856404;
+}
+
+.rx-medication {
+    font-weight: 600;
+    color: #003366;
+    font-size: 1.05rem;
+}
+
+.emr-container .records-list {
+    display: grid;
+    gap: 15px;
+}
+
+.emr-container .record-card {
+    background: white;
+    padding: 18px 20px;
+    border-radius: 10px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+}
+
+.record-header {
+    display: flex;
+    gap: 20px;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-bottom: 8px;
+}
+
+.record-type { font-weight: 600; color: #0056a7; }
+.record-date { color: #666; font-size: 0.9rem; }
+
+.record-body {
+    display: grid;
+    gap: 6px;
+    color: #333;
+}
+
+.record-body strong { color: #003366; }
+
+.rx-body {
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 8px;
+    font-size: 0.9rem;
+}
+
+.rx-detail .label { color: #666; }
+
+.emr-actions {
+    margin-top: 25px;
+    display: flex;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+.alert-info {
+    background: #d1ecf1;
+    color: #0c5460;
+    border: 1px solid #bee5eb;
+}
+
+/* Form pages */
+.referral-container,
+.prescribe-container,
+.report-container,
+.reject-container { padding: 40px 0; }
+
+.referral-container h2,
+.prescribe-container h2,
+.report-container h2 { color: #003366; margin-bottom: 5px; }
+
+.reject-container h2 { color: #dc3545; margin-bottom: 5px; }
+
+.form-page-card,
+.prescribe-card,
+.referral-container > .referral-card,
+.report-card,
+.reject-card {
+    background: white;
+    padding: 30px;
+    border-radius: 12px;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+    margin-top: 25px;
+}
+
+.prescribe-card,
+.referral-container > .referral-card,
+.reject-card { max-width: 600px; }
+
+.report-card { max-width: 800px; }
+
+.report-card .section {
+    margin-top: 0;
+    margin-bottom: 25px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid #eee;
+}
+
+.report-card .section:last-child {
+    border-bottom: none;
+    margin-bottom: 0;
+    padding-bottom: 0;
+}
+
+.report-card .section h3 {
+    color: #003366;
+    margin-bottom: 15px;
+    font-size: 1.1rem;
+}
+
+.report-card .info-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px 20px;
+    background: #f8f9fa;
+    padding: 15px;
+    border-radius: 8px;
+}
+
+.appointment-item,
+.report-card .prescription-item {
+    display: flex;
+    gap: 15px;
+    padding: 8px 12px;
+    background: #f4f6f9;
+    border-radius: 6px;
+    margin-bottom: 6px;
+    flex-wrap: wrap;
+}
+
+.appt-diagnosis { color: #333; }
+.rx-date { color: #666; font-size: 0.9rem; }
+
+.request-info {
+    background: #f8f9fa;
+    padding: 15px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+}
+
+.request-info h4 { color: #003366; margin-bottom: 10px; }
+
+@media (max-width: 768px) {
+    .emr-container .patient-stats {
+        margin-left: 0;
+        width: 100%;
+        justify-content: space-around;
+    }
+
+    .emr-container .profile-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .tab-navigation {
+        justify-content: center;
+    }
+}

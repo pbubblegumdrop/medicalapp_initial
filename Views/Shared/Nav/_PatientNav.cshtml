@@ -1,0 +1,44 @@
+@{
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString();
+    var action = ViewContext.RouteData.Values["action"]?.ToString();
+    var isPatient = controller == "Patient";
+    var isRecordsActive = isPatient && action is "MyInvoices" or "InvoiceDetails" or "MyMedicalReports" or "MedicalReportDetails" or "RequestMedicalReport";
+}
+
+<li>
+    <a href="@Url.Action("Dashboard", "Patient")" class="@(isPatient && action == "Dashboard" ? "active" : "")">
+        <i class="fas fa-th-large"></i> Dashboard
+    </a>
+</li>
+<li>
+    <a href="@Url.Action("Appointments", "Patient")" class="@(isPatient && action == "Appointments" ? "active" : "")">
+        <i class="fas fa-calendar-check"></i> Appointments
+    </a>
+</li>
+<li>
+    <a href="@Url.Action("Doctors", "Home")" class="@(controller == "Home" && action == "Doctors" ? "active" : "")">
+        <i class="fas fa-user-md"></i> Find Doctor
+    </a>
+</li>
+<li class="dropdown @(isRecordsActive ? "nav-group-active" : "")">
+    <a class="dropdown-toggle" href="#" aria-haspopup="true" aria-expanded="false">
+        <i class="fas fa-folder-open"></i> Records <i class="fas fa-chevron-down nav-chevron"></i>
+    </a>
+    <ul class="dropdown-menu">
+        <li>
+            <a href="@Url.Action("MyInvoices", "Patient")" class="@(isPatient && action is "MyInvoices" or "InvoiceDetails" ? "active" : "")">
+                <i class="fas fa-file-invoice-dollar"></i> My Invoices
+            </a>
+        </li>
+        <li>
+            <a href="@Url.Action("MyMedicalReports", "Patient")" class="@(isPatient && action is "MyMedicalReports" or "MedicalReportDetails" ? "active" : "")">
+                <i class="fas fa-file-medical"></i> Medical Reports
+            </a>
+        </li>
+        <li>
+            <a href="@Url.Action("RequestMedicalReport", "Patient")" class="@(isPatient && action == "RequestMedicalReport" ? "active" : "")">
+                <i class="fas fa-paper-plane"></i> Request Report
+            </a>
+        </li>
+    </ul>
+</li>

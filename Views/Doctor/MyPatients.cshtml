@@ -43,63 +43,11 @@
         }
         else
         {
-            <div class="empty-state">
-                <i class="fas fa-users-slash"></i>
-                <p>No patients found.</p>
-            </div>
+            @await Html.PartialAsync("_EmptyState", new EmptyStateViewModel
+            {
+                Message = "No patients found.",
+                IconClass = "fas fa-users-slash"
+            })
         }
     </div>
 </div>
-
-@section Styles {
-    <style>
-        .patients-container { padding: 40px 0; }
-        .patients-container h2 { color: #003366; margin-bottom: 5px; }
-        .text-muted { color: #666; }
-
-        .patient-list {
-            background: white;
-            border-radius: 12px;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
-            overflow: hidden;
-            margin-top: 20px;
-        }
-
-        .patient-header {
-            display: grid;
-            grid-template-columns: 2fr 1.5fr 1.5fr 1.5fr;
-            padding: 12px 20px;
-            background: #f4f6f9;
-            font-weight: 600;
-            color: #003366;
-            border-bottom: 2px solid #e9ecef;
-        }
-
-        .patient-item {
-            display: grid;
-            grid-template-columns: 2fr 1.5fr 1.5fr 1.5fr;
-            padding: 12px 20px;
-            border-bottom: 1px solid #f4f6f9;
-            align-items: center;
-        }
-
-        .patient-item:last-child { border-bottom: none; }
-
-        .patient-name { font-weight: 500; color: #003366; }
-        .patient-ic { color: #333; }
-        .patient-last-visit { color: #666; }
-
-        .btn-sm { padding: 5px 12px; font-size: 0.85rem; border-radius: 6px; text-decoration: none; }
-        .btn-primary { background: #0056a7; color: white; border: none; }
-        .btn-primary:hover { background: #003d7a; }
-
-        .empty-state {
-            text-align: center;
-            padding: 60px;
-            background: white;
-            border-radius: 12px;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
-        }
-        .empty-state i { font-size: 3rem; color: #0056a7; }
-    </style>
-}

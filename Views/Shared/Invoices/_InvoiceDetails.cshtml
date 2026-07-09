@@ -1,0 +1,130 @@
+@model medicalapp.Models.ViewModels.InvoiceDetailsViewModel
+
+@await Html.PartialAsync("_TempDataAlerts")
+
+<div class="invoice-card">
+    <div class="section invoice-meta-section">
+        <div class="invoice-meta-grid">
+            <div>
+                <span class="meta-label">Invoice Number</span>
+                <span class="meta-value">@Model.InvoiceNumber</span>
+            </div>
+            <div>
+                <span class="meta-label">Issue Date</span>
+                <span class="meta-value">@Model.IssueDate.ToString("dd MMM yyyy")</span>
+            </div>
+            <div>
+                <span class="meta-label">Due Date</span>
+                <span class="meta-value">@(Model.DueDate?.ToString("dd MMM yyyy") ?? "—")</span>
+            </div>
+            <div>
+                <span class="meta-label">Status</span>
+                @await Html.PartialAsync("_StatusBadge", Model.Status)
+            </div>
+        </div>
+    </div>
+
+    <div class="section">
+        <h4>Patient Information</h4>
+        <div class="info-grid">
+            <div><strong>Name:</strong> @Model.PatientName</div>
+            @if (Model.ShowPatientContactDetails)
+            {
+                <div><strong>IC:</strong> @(Model.PatientIc ?? "—")</div>
+                <div><strong>Phone:</strong> @(Model.PatientPhone ?? "—")</div>
+                <div><strong>Email:</strong> @(Model.PatientEmail ?? "—")</div>
+            }
+        </div>
+    </div>
+
+    <div class="section">
+        <h4>Consultation / Service</h4>
+        <div class="info-grid">
+            <div><strong>Doctor:</strong> @Model.DoctorName</div>
+            <div><strong>Department:</strong> @(Model.DoctorSpecialization ?? "—")</div>
+            <div><strong>Appointment Date:</strong> @(Model.AppointmentDate?.ToString("dd MMM yyyy") ?? "—")</div>
+            <div>
+                <strong>Appointment Time:</strong>
+                @if (Model.AppointmentStartTime.HasValue && Model.AppointmentEndTime.HasValue)
+                {
+                    @($"{Model.AppointmentStartTime:hh\\:mm} - {Model.AppointmentEndTime:hh\\:mm}")
+                }
+                else
+                {
+                    @:—
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="section billing-section">
+        <h4>Charges</h4>
+        @await Html.PartialAsync("Invoices/_InvoiceLineItemsTable", Model)
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(Model.Notes))
+    {
+        <div class="section">
+            <h4>Notes</h4>
+            <p class="invoice-notes">@Model.Notes</p>
+        </div>
+    }
+
+    <div class="section status-section">
+        <h4>Payment</h4>
+        <div class="status-display">
+            @if (Model.Status == "Paid")
+            {
+                <div class="payment-details">
+                    <span><strong>Method:</strong> @(Model.PaymentMethod ?? "—")</span>
+                    <span><strong>Date:</strong> @(Model.PaymentDate?.ToString("dd MMM yyyy HH:mm") ?? "—")</span>
+                    <span><strong>Reference:</strong> @(Model.PaymentReference ?? "—")</span>
+                </div>
+            }
+            else
+            {
+                <p class="text-muted">Payment pending. Please settle before the due date.</p>
+            }
+        </div>
+    </div>
+
+    <div class="section compliance-section">
+        <h4>LHDN E-Invoice</h4>
+        @if (Model.IsSyncedWithLhdn)
+        {
+            <div class="info-grid">
+                <div><strong>Status:</strong> Synced</div>
+                <div><strong>Reference:</strong> @Model.LhdnReferenceId</div>
+                <div><strong>Synced On:</strong> @(Model.LhdnSyncDate?.ToString("dd MMM yyyy HH:mm") ?? "—")</div>
+            </div>
+        }
+        else
+        {
+            <p class="text-muted">Not yet submitted to LHDN MyInvois.</p>
+            @if (Model.ShowLhdnSync && Model.Status == "Paid")
+            {
+                <form asp-action="SyncInvoiceWithLhdn" method="post" class="inline-form lhdn-sync-form">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" value="@Model.Id" />
+                    <button type="submit" class="btn btn-info">
+                        <i class="fas fa-cloud-upload-alt"></i> Sync with LHDN
+                    </button>
+                </form>
+            }
+        }
+    </div>
+
+    <div class="section action-section no-print">
+        <h4>Actions</h4>
+        <div class="action-buttons">
+            @await Html.PartialAsync("Invoices/_MarkInvoicePaidForm", Model)
+            @if (Model.ShowPrintAction)
+            {
+                <button type="button" onclick="window.print()" class="btn btn-secondary">
+                    <i class="fas fa-print"></i> Print Receipt
+                </button>
+            }
+            <a href="@Url.Action(Model.BackAction)" class="btn btn-outline">@Model.BackLabel</a>
+        </div>
+    </div>
+</div>

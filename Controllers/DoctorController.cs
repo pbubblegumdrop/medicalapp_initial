@@ -308,10 +308,20 @@ public class DoctorController : Controller
             return context.ErrorResult;
         }
 
-        var result = await _doctorService.ApproveReportRequestAsync(id, context.User!.Id, reportContent, summary);
+        var result = await _doctorService.ApproveReportRequestAsync(
+            id,
+            context.Doctor!.Id,
+            context.User!.Id,
+            reportContent,
+            summary);
         if (result.NotFound)
         {
             return NotFound();
+        }
+
+        if (result.Forbidden)
+        {
+            return Forbid();
         }
 
         TempData["Success"] = "Medical report generated and sent to patient!";
@@ -326,7 +336,7 @@ public class DoctorController : Controller
             return context.ErrorResult;
         }
 
-        var viewModel = await _doctorService.GetRejectReportViewModelAsync(id);
+        var viewModel = await _doctorService.GetRejectReportViewModelAsync(id, context.Doctor!.Id);
         return viewModel == null ? NotFound() : View(viewModel);
     }
 
@@ -340,10 +350,19 @@ public class DoctorController : Controller
             return context.ErrorResult;
         }
 
-        var result = await _doctorService.RejectReportRequestAsync(id, context.User!.Id, rejectionReason);
+        var result = await _doctorService.RejectReportRequestAsync(
+            id,
+            context.Doctor!.Id,
+            context.User!.Id,
+            rejectionReason);
         if (result.NotFound)
         {
             return NotFound();
+        }
+
+        if (result.Forbidden)
+        {
+            return Forbid();
         }
 
         TempData["Success"] = "Report request rejected successfully.";
@@ -481,14 +500,14 @@ public class DoctorController : Controller
         var viewModel = await _appointmentService.BuildReferredBookingViewModelAsync(patientId, doctorId);
         return viewModel == null
             ? NotFound()
-            : View("~/Views/Receptionist/BookReferredAppointment.cshtml", viewModel);
+            : View("~/Views/Shared/Appointments/BookReferredAppointment.cshtml", viewModel);
     }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> BookReferredAppointment(ReceptionistBookAppointmentViewModel model)
     {
-        const string referredView = "~/Views/Receptionist/BookReferredAppointment.cshtml";
+        const string referredView = "~/Views/Shared/Appointments/BookReferredAppointment.cshtml";
 
         if (!ModelState.IsValid)
         {

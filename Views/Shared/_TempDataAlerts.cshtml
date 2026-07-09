@@ -1,0 +1,23 @@
+@{
+    var showIcons = ViewData["ShowAlertIcons"] as bool? ?? false;
+}
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">
+        @if (showIcons)
+        {
+            <i class="fas fa-check-circle"></i>
+        }
+        @TempData["Success"]
+    </div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">
+        @if (showIcons)
+        {
+            <i class="fas fa-exclamation-triangle"></i>
+        }
+        @TempData["Error"]
+    </div>
+}

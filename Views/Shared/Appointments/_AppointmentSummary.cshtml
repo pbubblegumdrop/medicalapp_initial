@@ -1,0 +1,15 @@
+@model medicalapp.Models.ViewModels.AppointmentListItemViewModel
+
+<div class="appointment-summary">
+    @if (!string.IsNullOrEmpty(Model.PatientName))
+    {
+        <p><strong>Patient:</strong> @Model.PatientName</p>
+    }
+    @if (!string.IsNullOrEmpty(Model.DoctorName))
+    {
+        <p><strong>Doctor:</strong> @Model.DoctorName</p>
+    }
+    <p><strong>Date:</strong> @Model.AppointmentDate.ToString("dd MMM yyyy")</p>
+    <p><strong>Time:</strong> @Model.StartTime.ToString(@"hh\:mm") - @Model.EndTime.ToString(@"hh\:mm")</p>
+    <p><strong>Status:</strong> @await Html.PartialAsync("_StatusBadge", Model.Status)</p>
+</div>

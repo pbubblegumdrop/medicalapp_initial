@@ -1,5 +1,6 @@
 using medicalapp.Data;
 using medicalapp.Models;
+using medicalapp.Models.ViewModels;
 using Microsoft.EntityFrameworkCore;
 
 namespace medicalapp.Services;
@@ -138,8 +139,15 @@ public class InvoiceService : IInvoiceService
             !string.Equals(filter.Status, "All", StringComparison.OrdinalIgnoreCase) &&
             !string.Equals(filter.Status, "all", StringComparison.OrdinalIgnoreCase))
         {
-            var status = filter.Status.ToLower();
-            query = query.Where(i => i.Status.ToLower() == status);
+            if (string.Equals(filter.Status, "synced", StringComparison.OrdinalIgnoreCase))
+            {
+                query = query.Where(i => i.IsSyncedWithLhdn);
+            }
+            else
+            {
+                var status = filter.Status.ToLower();
+                query = query.Where(i => i.Status.ToLower() == status);
+            }
         }
 
         if (!string.IsNullOrEmpty(filter.LhdnStatus) &&
@@ -168,6 +176,40 @@ public class InvoiceService : IInvoiceService
             .ToListAsync(cancellationToken);
     }
 
+    public async Task<InvoiceListViewModel> GetListPageAsync(
+        InvoiceListFilter filter,
+        InvoiceListPageKind pageKind,
+        CancellationToken cancellationToken = default)
+    {
+        var invoices = await GetInvoicesAsync(filter, cancellationToken);
+        var items = invoices.Select(MapListItem).ToList();
+
+        var viewModel = new InvoiceListViewModel
+        {
+            PageKind = pageKind,
+            Invoices = items,
+            SelectedStatus = filter.Status ?? (pageKind == InvoiceListPageKind.Admin ? "All" : "all"),
+            SelectedLhdnStatus = filter.LhdnStatus ?? "All",
+            SearchTerm = filter.SearchTerm,
+            TotalCount = items.Count,
+            SyncedCount = items.Count(i => i.IsSyncedWithLhdn),
+            PendingSyncCount = items.Count(i => i.Status == "Paid" && !i.IsSyncedWithLhdn),
+            UnpaidCount = items.Count(i => i.Status == "Unpaid"),
+            PaidCount = items.Count(i => i.Status == "Paid")
+        };
+
+        if (pageKind == InvoiceListPageKind.Admin)
+        {
+            viewModel.AvailableStatuses = await _context.Invoices
+                .Select(i => i.Status)
+                .Distinct()
+                .OrderBy(s => s)
+                .ToListAsync(cancellationToken);
+        }
+
+        return viewModel;
+    }
+
     public async Task<Invoice?> GetByIdAsync(
         int id,
         int? patientId = null,
@@ -187,6 +229,103 @@ public class InvoiceService : IInvoiceService
         }
 
         return await query.FirstOrDefaultAsync(cancellationToken);
+    }
+
+    public async Task<InvoiceDetailsViewModel?> GetDetailsPageAsync(
+        int id,
+        InvoiceDetailsPageKind pageKind,
+        int? patientId = null,
+        CancellationToken cancellationToken = default)
+    {
+        var invoice = await GetByIdAsync(id, patientId, cancellationToken);
+        return invoice == null ? null : MapDetails(invoice, pageKind);
+    }
+
+    private static InvoiceListItemViewModel MapListItem(Invoice invoice) =>
+        new()
+        {
+            Id = invoice.Id,
+            InvoiceNumber = invoice.InvoiceNumber,
+            PatientName = FormatName(invoice.Patient?.User?.FirstName, invoice.Patient?.User?.LastName),
+            DoctorName = FormatDoctorName(
+                invoice.Appointment?.Doctor?.User?.FirstName,
+                invoice.Appointment?.Doctor?.User?.LastName),
+            IssueDate = invoice.IssueDate,
+            TotalAmount = invoice.TotalAmount,
+            Status = invoice.Status,
+            IsSyncedWithLhdn = invoice.IsSyncedWithLhdn,
+            LhdnReferenceId = invoice.LhdnReferenceId
+        };
+
+    private static InvoiceDetailsViewModel MapDetails(Invoice invoice, InvoiceDetailsPageKind pageKind)
+    {
+        var viewModel = new InvoiceDetailsViewModel
+        {
+            Id = invoice.Id,
+            InvoiceNumber = invoice.InvoiceNumber,
+            PatientName = FormatName(invoice.Patient?.User?.FirstName, invoice.Patient?.User?.LastName),
+            PatientIc = invoice.Patient?.User?.ICNumber,
+            PatientPhone = invoice.Patient?.User?.PhoneNumber,
+            PatientEmail = invoice.Patient?.User?.Email,
+            DoctorName = FormatDoctorName(
+                invoice.Appointment?.Doctor?.User?.FirstName,
+                invoice.Appointment?.Doctor?.User?.LastName),
+            DoctorSpecialization = invoice.Appointment?.Doctor?.Specialization,
+            IssueDate = invoice.IssueDate,
+            DueDate = invoice.DueDate,
+            Status = invoice.Status,
+            SubTotal = invoice.SubTotal,
+            TaxAmount = invoice.TaxAmount,
+            TotalAmount = invoice.TotalAmount,
+            PaymentMethod = invoice.PaymentMethod,
+            PaymentDate = invoice.PaymentDate,
+            PaymentReference = invoice.PaymentReference,
+            Notes = invoice.Notes,
+            IsSyncedWithLhdn = invoice.IsSyncedWithLhdn,
+            LhdnReferenceId = invoice.LhdnReferenceId,
+            LhdnSyncDate = invoice.LhdnSyncDate,
+            AppointmentDate = invoice.Appointment?.AppointmentDate,
+            AppointmentStartTime = invoice.Appointment?.StartTime,
+            AppointmentEndTime = invoice.Appointment?.EndTime
+        };
+
+        switch (pageKind)
+        {
+            case InvoiceDetailsPageKind.Admin:
+                viewModel.ShowPatientContactDetails = true;
+                viewModel.ShowPaymentActions = true;
+                viewModel.ShowLhdnSync = true;
+                viewModel.ShowPrintAction = true;
+                viewModel.UseExtendedPaymentMethods = true;
+                viewModel.BackAction = "Invoices";
+                viewModel.BackLabel = "Back to Invoices";
+                break;
+            case InvoiceDetailsPageKind.Receptionist:
+                viewModel.ShowPatientContactDetails = true;
+                viewModel.ShowPaymentActions = true;
+                viewModel.ShowPrintAction = true;
+                viewModel.UseExtendedPaymentMethods = true;
+                viewModel.BackAction = "AllAppointments";
+                viewModel.BackLabel = "Back to Schedule";
+                break;
+            case InvoiceDetailsPageKind.Patient:
+                viewModel.ShowPatientContactDetails = true;
+                viewModel.ShowPrintAction = true;
+                viewModel.BackAction = "MyInvoices";
+                viewModel.BackLabel = "Back to My Invoices";
+                break;
+        }
+
+        return viewModel;
+    }
+
+    private static string FormatName(string? firstName, string? lastName) =>
+        $"{firstName} {lastName}".Trim();
+
+    private static string FormatDoctorName(string? firstName, string? lastName)
+    {
+        var name = FormatName(firstName, lastName);
+        return string.IsNullOrEmpty(name) ? string.Empty : $"Dr. {name}";
     }
 
     private async Task<string> GenerateInvoiceNumberAsync(CancellationToken cancellationToken)

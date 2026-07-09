@@ -1,6 +1,7 @@
 @model medicalapp.Models.ViewModels.LoginViewModel
 
 @{
+    ViewData["PageCss"] = "~/css/pages/account.css";
     ViewData["Title"] = "Login - MediCloud";
     Layout = "_Layout";
 }
@@ -49,77 +50,3 @@
         </div>
     </div>
 </section>
-
-@section Styles {
-    <style>
-        .auth-section {
-            padding: 60px 0;
-            background: #f4f6f9;
-            min-height: 70vh;
-        }
-        .auth-box {
-            max-width: 400px;
-            margin: 0 auto;
-            background: white;
-            padding: 40px;
-            border-radius: 12px;
-            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
-        }
-        .auth-box h2 {
-            margin-bottom: 5px;
-            color: #003366;
-        }
-        .auth-box p {
-            color: #666;
-            margin-bottom: 20px;
-        }
-        .form-group {
-            margin-bottom: 15px;
-        }
-        .form-control {
-            width: 100%;
-            padding: 10px 12px;
-            border: 1px solid #ddd;
-            border-radius: 8px;
-            font-size: 14px;
-        }
-        .form-control:focus {
-            outline: none;
-            border-color: #0056a7;
-        }
-        .btn-block {
-            width: 100%;
-            padding: 12px;
-            margin-top: 10px;
-        }
-        .auth-links {
-            text-align: center;
-            margin-top: 20px;
-        }
-        .auth-links a {
-            color: #0056a7;
-            text-decoration: none;
-        }
-        .text-danger {
-            color: #dc3545;
-            font-size: 13px;
-        }
-        .form-check {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-        .form-check-input {
-            width: 18px;
-            height: 18px;
-        }
-        .demo-accounts {
-            margin-top: 15px;
-            font-size: 13px;
-            color: #666;
-        }
-        .demo-accounts p {
-            margin: 3px 0;
-        }
-    </style>
-}

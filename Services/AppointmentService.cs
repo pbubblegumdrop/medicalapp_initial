@@ -326,11 +326,18 @@ public class AppointmentService : IAppointmentService
         var pendingCount = await _context.Appointments
             .CountAsync(a => a.Status == "Pending", cancellationToken);
 
+        var activeTodayCount = todayAppointments
+            .Count(a => a.Status is "Confirmed" or "InProgress");
+
         return new ReceptionistDashboardData
         {
-            TodayAppointments = todayAppointments,
-            PendingCount = pendingCount,
-            TodayCount = todayAppointments.Count
+            ViewModel = new ReceptionistDashboardViewModel
+            {
+                TodayAppointments = todayAppointments,
+                PendingCount = pendingCount,
+                TodayCount = todayAppointments.Count,
+                ActiveTodayCount = activeTodayCount
+            }
         };
     }
 

@@ -1,0 +1,8 @@
+@model string
+
+@{
+    var status = Model ?? string.Empty;
+    var cssClass = status.Replace(" ", string.Empty).ToLowerInvariant();
+}
+
+<span class="status-badge @cssClass">@status</span>
