@@ -74,7 +74,9 @@ namespace medicalapp.Controllers
                     .Select(d => new SelectListItem
                     {
                         Value = d.Id.ToString(),
-                        Text = $"Dr. {d.User.FirstName} {d.User.LastName} - {d.Specialization}"
+                        Text = d.User.FirstName.StartsWith("Dr") 
+                            ? $"{d.User.FirstName} {d.User.LastName} - {d.Specialization}" 
+                            : $"Dr. {d.User.FirstName} {d.User.LastName} - {d.Specialization}"
                     })
                     .ToListAsync()
             };
@@ -107,7 +109,9 @@ namespace medicalapp.Controllers
                         .Select(d => new SelectListItem
                         {
                             Value = d.Id.ToString(),
-                            Text = $"Dr. {d.User.FirstName} {d.User.LastName} - {d.Specialization}"
+                            Text = d.User.FirstName.StartsWith("Dr") 
+                                ? $"{d.User.FirstName} {d.User.LastName} - {d.Specialization}" 
+                                : $"Dr. {d.User.FirstName} {d.User.LastName} - {d.Specialization}"
                         })
                         .ToListAsync();
                     return View(model);
@@ -615,40 +619,10 @@ namespace medicalapp.Controllers
         }
 
 
-        // GET: Patient Profile
-        public async Task<IActionResult> Profile()
+        // GET: Patient Profile (Legacy - redirect to Account/Profile)
+        public IActionResult Profile()
         {
-            var user = await _userManager.GetUserAsync(User);
-            var patient = await _context.Patients
-                .Include(p => p.User)
-                .Include(p => p.Appointments)
-                    .ThenInclude(a => a.Doctor)
-                    .ThenInclude(d => d.User)
-                .FirstOrDefaultAsync(p => p.UserId == user.Id);
-
-            if (patient == null)
-            {
-                return RedirectToAction("Index", "Home");
-            }
-
-            var viewModel = new PatientProfileViewModel
-            {
-                Patient = patient,
-                User = patient.User,
-                Appointments = patient.Appointments
-                    .Where(a => a.Status == "Completed" || a.Status == "Confirmed")
-                    .OrderByDescending(a => a.AppointmentDate)
-                    .ToList(),
-                // // ✅ Populate editable fields
-                // PhoneNumber = patient.User.PhoneNumber,
-                // Email = patient.User.Email,
-                // Address = patient.User.Address,
-                // EmergencyContactName = patient.EmergencyContactName,
-                // EmergencyContactPhone = patient.EmergencyContactPhone,
-                // EmergencyContactRelationship = patient.EmergencyContactRelationship
-            };
-
-            return View(viewModel);
+            return RedirectToAction("Profile", "Account");
         }
 
         // GET: Appointment Details (Patient View)

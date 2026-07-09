@@ -42,9 +42,9 @@ namespace medicalapp.Models.ViewModels
         [Required(ErrorMessage = "Please provide a reason for the visit")]
         public string ReasonForVisit { get; set; }
 
-        public string Symptoms { get; set; }
+        public string? Symptoms { get; set; }
 
-        public string Type { get; set; } = "In-Person";
+        public string? Type { get; set; } = "In-Person";
 
         // ✅ THESE ARE DISPLAY-ONLY - Remove [Required]
         public string? PatientName { get; set; }

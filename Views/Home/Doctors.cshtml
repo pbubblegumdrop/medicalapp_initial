@@ -1,80 +1,79 @@
+@model List<medicalapp.Models.Doctor>
+
 @{
     ViewData["Title"] = "Find a Doctor - MediCloud Hospital";
     Layout = "_Layout";
+    var selectedSpecialty = ViewBag.SelectedSpecialty as string ?? "All";
+    var searchTerm = ViewBag.SearchTerm as string;
+    var specialties = ViewBag.Specialties as List<string> ?? new List<string>();
 }
 
 <section class="page-header">
     <div class="container">
         <h1>Find a Doctor</h1>
-        <p>Search for our specialists by name, specialty, or location</p>
+        <p>Search for our specialists by name or specialty</p>
     </div>
 </section>
 
 <section class="search-section">
     <div class="container">
-        <div class="search-box">
-            <input type="text" placeholder="Search by name, specialty, or location..." id="doctorSearch" />
-            <button onclick="searchDoctors()"><i class="fas fa-search"></i> Search</button>
-        </div>
+        <form method="get" action="@Url.Action("Doctors", "Home")">
+            <div class="search-box">
+                <input type="text" name="searchTerm" value="@searchTerm" placeholder="Search by name or specialty..." id="doctorSearch" />
+                <button type="submit"><i class="fas fa-search"></i> Search</button>
+            </div>
+        </form>
         <div class="filter-tags">
-            <span class="filter-tag active">All</span>
-            <span class="filter-tag">Cardiology</span>
-            <span class="filter-tag">Pediatrics</span>
-            <span class="filter-tag">Orthopedics</span>
-            <span class="filter-tag">Neurology</span>
-            <span class="filter-tag">Pulmonology</span>
+            <a href="@Url.Action("Doctors", new { searchTerm = searchTerm, specialty = "All" })" class="filter-tag @(selectedSpecialty == "All" ? "active" : "")" style="text-decoration: none;">All</a>
+            @foreach (var spec in specialties)
+            {
+                <a href="@Url.Action("Doctors", new { searchTerm = searchTerm, specialty = spec })" class="filter-tag @(selectedSpecialty == spec ? "active" : "")" style="text-decoration: none;">@spec</a>
+            }
         </div>
     </div>
 </section>
 
 <section class="doctor-grid-section">
     <div class="container">
-        <div class="doctor-grid">
-            <!-- Doctor Card 1 -->
-            <div class="doctor-card">
-                <div class="doctor-image">
-                    <img src="/images/doctor-placeholder.jpg" alt="Dr. Siti Aminah" />
-                </div>
-                <div class="doctor-info">
-                    <h3>Dr. Siti Aminah</h3>
-                    <p class="specialty">Cardiology</p>
-                    <p class="experience">12 years experience</p>
-                    <div class="rating">
-                        <i class="fas fa-star"></i>
-                        <i class="fas fa-star"></i>
-                        <i class="fas fa-star"></i>
-                        <i class="fas fa-star"></i>
-                        <i class="fas fa-star-half-alt"></i>
-                        <span>(127 reviews)</span>
-                    </div>
-                    <p class="location"><i class="fas fa-map-marker-alt"></i> KL Sentral</p>
-                    <p class="fee">Consultation: RM 150</p>
-                    <a href="#" class="btn btn-primary btn-block">Book Appointment</a>
-                </div>
-            </div>
+        @if (Model.Any())
+        {
+            <div class="doctor-grid">
+                @foreach (var doctor in Model)
+                {
+                    <div class="doctor-card">
+                        <div class="doctor-image" style="background: #f4f6f9; display: flex; align-items: center; justify-content: center; height: 180px;">
+                            <i class="fas fa-user-md" style="font-size: 4.5rem; color: #0056a7; opacity: 0.7;"></i>
+                        </div>
+                        <div class="doctor-info">
+                            <h3>Dr. @doctor.User?.FirstName @doctor.User?.LastName</h3>
+                            <p class="specialty">@doctor.Specialization</p>
+                            <p class="experience">@doctor.YearsOfExperience years experience</p>
+                            <p class="location"><i class="fas fa-hospital" style="color: #0056a7; margin-right: 5px;"></i> @doctor.Department</p>
+                            <p class="fee" style="margin-top: 5px;">Consultation: RM @doctor.ConsultationFee.ToString("F2")</p>
 
-            <!-- Doctor Card 2 -->
-            <div class="doctor-card">
-                <div class="doctor-image">
-                    <img src="/images/doctor-placeholder.jpg" alt="Dr. Ahmad Fazli" />
-                </div>
-                <div class="doctor-info">
-                    <h3>Dr. Ahmad Fazli</h3>
-                    <p class="specialty">Cardiology</p>
-                    <p class="experience">8 years experience</p>
-                    <div class="rating">
-                        <i class="fas fa-star"></i>
-                        <i class="fas fa-star"></i>
-                        <i class="fas fa-star"></i>
-                        <i class="fas fa-star"></i>
-                        <i class="fas fa-star"></i>
-                        <span>(89 reviews)</span>
+                            @if (!User.Identity.IsAuthenticated)
+                            {
+                                <a href="@Url.Action("Login", "Account", new { ReturnUrl = Url.Action("BookAppointment", "Patient", new { doctorId = doctor.Id }) })" class="btn btn-primary btn-block">
+                                    <i class="fas fa-calendar-alt"></i> Book Appointment
+                                </a>
+                            }
+                            else if (User.IsInRole("Patient"))
+                            {
+                                <a href="@Url.Action("BookAppointment", "Patient", new { doctorId = doctor.Id })" class="btn btn-primary btn-block">
+                                    <i class="fas fa-calendar-alt"></i> Book Appointment
+                                </a>
+                            }
+                        </div>
                     </div>
-                    <p class="location"><i class="fas fa-map-marker-alt"></i> TTDI</p>
-                    <p class="fee">Consultation: RM 120</p>
-                    <a href="#" class="btn btn-primary btn-block">Book Appointment</a>
-                </div>
+                }
             </div>
-        </div>
+        }
+        else
+        {
+            <div class="empty-state" style="text-align:center; padding:60px; background: white; border-radius:12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05);">
+                <i class="fas fa-user-md" style="font-size: 3rem; color: #ccc; margin-bottom: 15px; display: block;"></i>
+                <p style="color: #666; font-size: 1.1rem;">No specialists found matching your search criteria.</p>
+            </div>
+        }
     </div>
 </section>

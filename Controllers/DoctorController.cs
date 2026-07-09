@@ -25,6 +25,10 @@ namespace medicalapp.Controllers
         public async Task<IActionResult> Dashboard()
         {
             var user = await _userManager.GetUserAsync(User);
+            if (user == null)
+            {
+                return RedirectToAction("Login", "Account");
+            }
             var doctor = await _context.Doctors
                 .Include(d => d.User)
                 .FirstOrDefaultAsync(d => d.UserId == user.Id);
@@ -786,6 +790,10 @@ namespace medicalapp.Controllers
     public async Task<IActionResult> Prescribe(int appointmentId)
     {
         var user = await _userManager.GetUserAsync(User);
+        if (user == null)
+        {
+            return RedirectToAction("Login", "Account");
+        }
         var doctor = await _context.Doctors.FirstOrDefaultAsync(d => d.UserId == user.Id);
         
         if (doctor == null)
@@ -800,7 +808,8 @@ namespace medicalapp.Controllers
         
         if (appointment == null)
         {
-            return NotFound();
+            TempData["Error"] = "Prescription requires a valid appointment. The specified appointment was not found.";
+            return RedirectToAction("Dashboard");
         }
         
         return View(appointment);
@@ -825,7 +834,8 @@ namespace medicalapp.Controllers
         
         if (appointment == null)
         {
-            return NotFound();
+            TempData["Error"] = "Prescription requires a valid appointment. The specified appointment was not found.";
+            return RedirectToAction("Dashboard");
         }
         
         var prescription = new Prescription
@@ -1184,6 +1194,10 @@ namespace medicalapp.Controllers
     public async Task<IActionResult> MyReferrals()
     {
         var user = await _userManager.GetUserAsync(User);
+        if (user == null)
+        {
+            return RedirectToAction("Login", "Account");
+        }
         var doctor = await _context.Doctors.FirstOrDefaultAsync(d => d.UserId == user.Id);
         
         if (doctor == null)
@@ -1275,12 +1289,10 @@ namespace medicalapp.Controllers
             return RedirectToAction("Index", "Home");
         }
 
-        var patients = await _context.Appointments
-            .Where(a => a.DoctorId == doctor.Id)
-            .Include(a => a.Patient)
-                .ThenInclude(p => p.User)
-            .Select(a => a.Patient)
-            .Distinct()
+        var patients = await _context.Patients
+            .Include(p => p.User)
+            .Include(p => p.Appointments)
+            .Where(p => p.Appointments.Any(a => a.DoctorId == doctor.Id))
             .OrderBy(p => p.User.FirstName)
             .ToListAsync();
 
@@ -1290,10 +1302,96 @@ namespace medicalapp.Controllers
         return View(patients);
     }
 
+    // GET: Book Appointment for Referred Patient (Doctor Version)
+    public async Task<IActionResult> BookReferredAppointment(int patientId, int doctorId)
+    {
+        var user = await _userManager.GetUserAsync(User);
+        var currentDoctor = await _context.Doctors.FirstOrDefaultAsync(d => d.UserId == user.Id);
+        if (currentDoctor == null || currentDoctor.Id != doctorId)
+        {
+            return Unauthorized();
+        }
 
+        var patient = await _context.Patients
+            .Include(p => p.User)
+            .FirstOrDefaultAsync(p => p.Id == patientId);
 
+        var doctor = await _context.Doctors
+            .Include(d => d.User)
+            .FirstOrDefaultAsync(d => d.Id == doctorId);
 
+        if (patient == null || doctor == null)
+        {
+            return NotFound();
+        }
 
+        var viewModel = new ReceptionistBookAppointmentViewModel
+        {
+            PatientId = patientId,
+            DoctorId = doctorId,
+            PatientName = $"{patient.User.FirstName} {patient.User.LastName}",
+            DoctorName = $"Dr. {doctor.User.FirstName} {doctor.User.LastName}",
+            AppointmentDate = DateTime.Now.AddDays(1), // Default to tomorrow
+            ReasonForVisit = "Referred by another doctor"
+        };
+
+        return View("~/Views/Receptionist/BookReferredAppointment.cshtml", viewModel);
+    }
+
+    // POST: Book Appointment for Referred Patient (Doctor Version)
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> BookReferredAppointment(ReceptionistBookAppointmentViewModel model)
+    {
+        if (!ModelState.IsValid)
+        {
+            var p = await _context.Patients.Include(x => x.User).FirstOrDefaultAsync(x => x.Id == model.PatientId);
+            var d = await _context.Doctors.Include(x => x.User).FirstOrDefaultAsync(x => x.Id == model.DoctorId);
+            if (p != null) model.PatientName = $"{p.User.FirstName} {p.User.LastName}";
+            if (d != null) model.DoctorName = $"Dr. {d.User.FirstName} {d.User.LastName}";
+            return View("~/Views/Receptionist/BookReferredAppointment.cshtml", model);
+        }
+
+        var user = await _userManager.GetUserAsync(User);
+        var doctor = await _context.Doctors.Include(x => x.User).FirstOrDefaultAsync(x => x.Id == model.DoctorId);
+        if (doctor == null)
+        {
+            ModelState.AddModelError("", "Selected doctor not found.");
+            var p = await _context.Patients.Include(x => x.User).FirstOrDefaultAsync(x => x.Id == model.PatientId);
+            if (p != null) model.PatientName = $"{p.User.FirstName} {p.User.LastName}";
+            return View("~/Views/Receptionist/BookReferredAppointment.cshtml", model);
+        }
+
+        var startTime = model.AppointmentDate.TimeOfDay;
+        var endTime = startTime.Add(TimeSpan.FromMinutes(30));
+
+        var appointment = new Appointment
+        {
+            PatientId = model.PatientId,
+            DoctorId = model.DoctorId,
+            AppointmentDate = model.AppointmentDate,
+            StartTime = startTime,
+            EndTime = endTime,
+            Status = "Pending",
+            Type = model.Type,
+            ReasonForVisit = model.ReasonForVisit ?? "Referred by another doctor",
+            Symptoms = string.Empty,
+            DoctorNotes = string.Empty,
+            ConsultationFee = doctor.ConsultationFee,
+            TaxAmount = doctor.ConsultationFee * 0.06m,
+            TotalAmount = doctor.ConsultationFee * 1.06m,
+            IsPaid = false,
+            CreatedAt = DateTime.Now,
+            CreatedBy = user?.Id ?? "system",
+            UpdatedBy = string.Empty
+        };
+
+        _context.Appointments.Add(appointment);
+        await _context.SaveChangesAsync();
+
+        TempData["Success"] = $"Appointment booked successfully with Dr. {doctor.User.FirstName} {doctor.User.LastName}!";
+        return RedirectToAction("MyReferrals");
+    }
 
     }
 

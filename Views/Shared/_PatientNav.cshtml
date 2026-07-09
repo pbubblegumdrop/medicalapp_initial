@@ -9,12 +9,12 @@
     </a>
 </li>
 <li>
-    <a href="@Url.Action("MyInvoices", "Invoice")" class="@(ViewContext.RouteData.Values["controller"]?.ToString() == "Invoice" ? "active" : "")">
-        <i class="fas fa-file-invoice-dollar"></i> My Invoices
+    <a href="@Url.Action("Doctors", "Home")" class="@(ViewContext.RouteData.Values["controller"]?.ToString() == "Home" && ViewContext.RouteData.Values["action"]?.ToString() == "Doctors" ? "active" : "")">
+        <i class="fas fa-user-md"></i> Find a Doctor
     </a>
 </li>
 <li>
-    <a href="@Url.Action("Profile", "Patient")" class="@(ViewContext.RouteData.Values["controller"]?.ToString() == "Patient" && ViewContext.RouteData.Values["action"]?.ToString() == "Profile" ? "active" : "")">
-        <i class="fas fa-user-circle"></i> My Profile
+    <a href="@Url.Action("MyInvoices", "Invoice")" class="@(ViewContext.RouteData.Values["controller"]?.ToString() == "Invoice" ? "active" : "")">
+        <i class="fas fa-file-invoice-dollar"></i> My Invoices
     </a>
 </li>

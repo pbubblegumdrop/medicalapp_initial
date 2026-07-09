@@ -26,7 +26,7 @@
                                 <i class="fas fa-user"></i>
                                 @referral.Patient?.User?.FirstName @referral.Patient?.User?.LastName
                             </span>
-                            <span class="referral-status status-@referral.Status.ToLower()">@referral.Status</span>
+                            <span class="referral-status status-@(referral.Status?.ToLower() ?? "pending")">@referral.Status</span>
                             <span class="referral-date">@referral.CreatedAt.ToString("dd MMM yyyy")</span>
                         </div>
 
@@ -81,7 +81,7 @@
                             }
                             @if (referral.Status == "Accepted")
                             {
-                                <a href="@Url.Action("BookReferredAppointment", "Receptionist", new { patientId = referral.PatientId, doctorId = referral.ToDoctorId })" class="btn btn-primary">
+                                <a href="@Url.Action("BookReferredAppointment", "Doctor", new { patientId = referral.PatientId, doctorId = referral.ToDoctorId })" class="btn btn-primary">
                                     <i class="fas fa-calendar-plus"></i> Book Appointment
                                 </a>
                                 <a href="@Url.Action("PatientHistory", new { patientId = referral.PatientId })" class="btn btn-outline">

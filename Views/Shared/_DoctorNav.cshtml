@@ -13,28 +13,12 @@
         <i class="fas fa-user-friends"></i> My Patients
     </a>
 </li>
-<li class="dropdown">
-    <a class="dropdown-toggle">
-        <i class="fas fa-share-alt"></i> Referrals <i class="fas fa-chevron-down" style="font-size: 0.8rem; margin-left: 2px;"></i>
+<li>
+    <a href="@Url.Action("MyReferrals", "Doctor")" class="@(ViewContext.RouteData.Values["controller"]?.ToString() == "Doctor" && ViewContext.RouteData.Values["action"]?.ToString() == "MyReferrals" ? "active" : "")">
+        <i class="fas fa-share-alt"></i> Referrals
         @if (ViewBag.PendingReferrals > 0)
         {
             <span class="badge badge-danger" style="margin-left: 5px;">@ViewBag.PendingReferrals</span>
         }
     </a>
-    <ul class="dropdown-menu">
-        <li>
-            <a href="@Url.Action("MyReferrals", "Doctor")">
-                <i class="fas fa-list"></i> Referral List
-                @if (ViewBag.PendingReferrals > 0)
-                {
-                    <span class="badge badge-danger" style="margin-left: 5px;">@ViewBag.PendingReferrals</span>
-                }
-            </a>
-        </li>
-        <li>
-            <a href="@Url.Action("CreateReferral", "Doctor")">
-                <i class="fas fa-plus"></i> Create Referral
-            </a>
-        </li>
-    </ul>
 </li>

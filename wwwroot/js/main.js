@@ -1,49 +1,31 @@
-document.addEventListener('DOMContentLoaded', function () {
-    const navToggle = document.querySelector('.nav-toggle');
-    const navLinks = document.querySelector('.nav-links');
-    const dropdowns = document.querySelectorAll('.dropdown');
-
+$(document).ready(function () {
     // Toggle mobile navigation menu
-    if (navToggle && navLinks) {
-        navToggle.addEventListener('click', function (e) {
-            e.stopPropagation();
-            navLinks.classList.toggle('show');
-        });
-    }
+    $('.nav-toggle').on('click', function (e) {
+        e.stopPropagation();
+        $('.nav-links').toggleClass('show');
+    });
 
-    // Handle dropdown toggling on click (particularly important for mobile/tablets)
-    dropdowns.forEach(dropdown => {
-        const toggle = dropdown.querySelector('.dropdown-toggle');
-        if (toggle) {
-            toggle.addEventListener('click', function (e) {
-                // Only intercept clicks if we are on a mobile viewport or if explicitly clicked
-                if (window.innerWidth <= 992) {
-                    e.preventDefault();
-                    e.stopPropagation();
+    // Handle dropdown toggling on click (all screen sizes)
+    $('.dropdown-toggle').on('click', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
 
-                    // Close other dropdowns
-                    dropdowns.forEach(d => {
-                        if (d !== dropdown) {
-                            d.classList.remove('active');
-                        }
-                    });
-
-                    dropdown.classList.toggle('active');
-                }
-            });
-        }
+        const $parent = $(this).parent('.dropdown');
+        
+        // Close other dropdowns
+        $('.dropdown').not($parent).removeClass('active');
+        
+        // Toggle current dropdown
+        $parent.toggleClass('active');
     });
 
     // Close menus when clicking outside
-    document.addEventListener('click', function (e) {
-        if (navLinks && navLinks.classList.contains('show') && !navLinks.contains(e.target) && !navToggle.contains(e.target)) {
-            navLinks.classList.remove('show');
+    $(document).on('click', function (e) {
+        if (!$(e.target).closest('.nav-links, .nav-toggle').length) {
+            $('.nav-links').removeClass('show');
         }
-        
-        dropdowns.forEach(d => {
-            if (!d.contains(e.target)) {
-                d.classList.remove('active');
-            }
-        });
+        if (!$(e.target).closest('.dropdown').length) {
+            $('.dropdown').removeClass('active');
+        }
     });
 });

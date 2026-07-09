@@ -6,10 +6,6 @@
 <li class="dropdown">
     <a class="dropdown-toggle">
         <i class="fas fa-users-cog"></i> Users <i class="fas fa-chevron-down" style="font-size: 0.8rem; margin-left: 2px;"></i>
-        @if (ViewBag.PendingDoctors > 0)
-        {
-            <span class="badge badge-danger" style="margin-left: 5px;">@ViewBag.PendingDoctors</span>
-        }
     </a>
     <ul class="dropdown-menu">
         <li>
@@ -22,15 +18,6 @@
                 <i class="fas fa-user-plus"></i> Create User
             </a>
         </li>
-        <li>
-            <a href="@Url.Action("PendingDoctors", "Admin")">
-                <i class="fas fa-user-check"></i> Verify Doctors
-                @if (ViewBag.PendingDoctors > 0)
-                {
-                    <span class="badge badge-danger" style="margin-left: 5px;">@ViewBag.PendingDoctors</span>
-                }
-            </a>
-        </li>
     </ul>
 </li>
 <li>
@@ -40,17 +27,22 @@
 </li>
 <li class="dropdown">
     <a class="dropdown-toggle">
-        <i class="fas fa-chart-line"></i> Analytics <i class="fas fa-chevron-down" style="font-size: 0.8rem; margin-left: 2px;"></i>
+        <i class="fas fa-chart-bar"></i> Finance & Reports <i class="fas fa-chevron-down" style="font-size: 0.8rem; margin-left: 2px;"></i>
     </a>
     <ul class="dropdown-menu">
         <li>
-            <a href="@Url.Action("NcdDashboard", "Admin")">
-                <i class="fas fa-heartbeat"></i> NCD Dashboard
+            <a href="@Url.Action("Index", "Invoice")">
+                <i class="fas fa-file-invoice"></i> Invoices & LHDN
             </a>
         </li>
         <li>
             <a href="@Url.Action("InsuranceAnalytics", "Admin")">
-                <i class="fas fa-file-invoice-dollar"></i> Insurance & Revenue
+                <i class="fas fa-funnel-dollar"></i> Insurance & Revenue
+            </a>
+        </li>
+        <li>
+            <a href="@Url.Action("NcdDashboard", "Admin")">
+                <i class="fas fa-heartbeat"></i> NCD Dashboard
             </a>
         </li>
     </ul>

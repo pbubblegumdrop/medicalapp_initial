@@ -12,8 +12,8 @@ using medicalapp.Data;
 namespace MedicalApp.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20260708184426_AddConsentColumns")]
-    partial class AddConsentColumns
+    [Migration("20260709083659_RebuildConsentAndReferral")]
+    partial class RebuildConsentAndReferral
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)

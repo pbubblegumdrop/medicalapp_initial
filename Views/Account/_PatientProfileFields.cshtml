@@ -1,0 +1,19 @@
+@model medicalapp.Models.Patient
+
+<div class="row">
+    <div class="form-group col-md-4">
+        <label asp-for="EmergencyContactName">Emergency Contact Name</label>
+        <input asp-for="EmergencyContactName" class="form-control" name="PatientInfo.EmergencyContactName" />
+        <span asp-validation-for="EmergencyContactName" class="text-danger"></span>
+    </div>
+    <div class="form-group col-md-4">
+        <label asp-for="EmergencyContactPhone">Emergency Contact Phone</label>
+        <input asp-for="EmergencyContactPhone" class="form-control" name="PatientInfo.EmergencyContactPhone" />
+        <span asp-validation-for="EmergencyContactPhone" class="text-danger"></span>
+    </div>
+    <div class="form-group col-md-4">
+        <label asp-for="EmergencyContactRelationship">Relationship</label>
+        <input asp-for="EmergencyContactRelationship" class="form-control" name="PatientInfo.EmergencyContactRelationship" />
+        <span asp-validation-for="EmergencyContactRelationship" class="text-danger"></span>
+    </div>
+</div>
