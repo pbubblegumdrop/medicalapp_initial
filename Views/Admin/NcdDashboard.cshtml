@@ -45,7 +45,7 @@
                         <span class="patient-allergies">@(string.IsNullOrEmpty(patient.Allergies) ? "None" : patient.Allergies)</span>
                         <span class="patient-actions">
                             <a href="@Url.Action("PatientHistory", "Doctor", new { patientId = patient.Id })" class="btn btn-sm btn-primary">View EMR</a>
-                            <form asp-action="SendFollowUp" asp-controller="Admin" method="post" style="display:inline;">
+                            <form asp-action="SendFollowUp" asp-controller="Admin" method="post" class="inline-form">
                                 @Html.AntiForgeryToken()
                                 <input type="hidden" name="patientId" value="@patient.Id" />
                                 <button type="submit" class="btn btn-sm btn-success">

@@ -127,11 +127,11 @@
                     </div>
 
                     <!-- ✅ NEW: Special Notes -->
-                    <div class="profile-card" style="border-left: 4px solid #dc3545;">
+                    <div class="profile-card special-notes-card">
                         <h4>⚠️ Special Notes</h4>
                         <div class="profile-row">
                             <span class="label">Critical Alerts</span>
-                            <span class="value" style="color: #dc3545; font-weight: 600;">
+                            <span class="value special-notes-value">
                                 @(string.IsNullOrEmpty(Model.Patient?.SpecialNotes) ? "None" : Model.Patient.SpecialNotes)
                             </span>
                         </div>

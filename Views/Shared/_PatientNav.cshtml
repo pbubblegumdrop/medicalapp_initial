@@ -14,7 +14,7 @@
     </a>
 </li>
 <li>
-    <a href="@Url.Action("MyInvoices", "Invoice")" class="@(ViewContext.RouteData.Values["controller"]?.ToString() == "Invoice" ? "active" : "")">
+    <a href="@Url.Action("MyInvoices", "Patient")" class="@(ViewContext.RouteData.Values["controller"]?.ToString() == "Patient" && (ViewContext.RouteData.Values["action"]?.ToString() == "MyInvoices" || ViewContext.RouteData.Values["action"]?.ToString() == "InvoiceDetails") ? "active" : "")">
         <i class="fas fa-file-invoice-dollar"></i> My Invoices
     </a>
 </li>
