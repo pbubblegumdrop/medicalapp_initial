@@ -1,0 +1,40 @@
+<li>
+    <a href="@Url.Action("Dashboard", "Doctor")" class="@(ViewContext.RouteData.Values["controller"]?.ToString() == "Doctor" && ViewContext.RouteData.Values["action"]?.ToString() == "Dashboard" ? "active" : "")">
+        <i class="fas fa-th-large"></i> Dashboard
+    </a>
+</li>
+<li>
+    <a href="@Url.Action("Appointments", "Doctor")" class="@(ViewContext.RouteData.Values["controller"]?.ToString() == "Doctor" && ViewContext.RouteData.Values["action"]?.ToString() == "Appointments" ? "active" : "")">
+        <i class="fas fa-calendar-check"></i> Appointments
+    </a>
+</li>
+<li>
+    <a href="@Url.Action("MyPatients", "Doctor")" class="@(ViewContext.RouteData.Values["controller"]?.ToString() == "Doctor" && ViewContext.RouteData.Values["action"]?.ToString() == "MyPatients" ? "active" : "")">
+        <i class="fas fa-user-friends"></i> My Patients
+    </a>
+</li>
+<li class="dropdown">
+    <a class="dropdown-toggle">
+        <i class="fas fa-share-alt"></i> Referrals <i class="fas fa-chevron-down" style="font-size: 0.8rem; margin-left: 2px;"></i>
+        @if (ViewBag.PendingReferrals > 0)
+        {
+            <span class="badge badge-danger" style="margin-left: 5px;">@ViewBag.PendingReferrals</span>
+        }
+    </a>
+    <ul class="dropdown-menu">
+        <li>
+            <a href="@Url.Action("MyReferrals", "Doctor")">
+                <i class="fas fa-list"></i> Referral List
+                @if (ViewBag.PendingReferrals > 0)
+                {
+                    <span class="badge badge-danger" style="margin-left: 5px;">@ViewBag.PendingReferrals</span>
+                }
+            </a>
+        </li>
+        <li>
+            <a href="@Url.Action("CreateReferral", "Doctor")">
+                <i class="fas fa-plus"></i> Create Referral
+            </a>
+        </li>
+    </ul>
+</li>

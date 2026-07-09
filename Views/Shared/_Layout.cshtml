@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -17,13 +17,37 @@
                 <span>MediCloud</span>
                 <span class="hospital-badge">Hospital</span>
             </div>
+            
+            <button class="nav-toggle" aria-label="Toggle navigation">
+                <i class="fas fa-bars"></i>
+            </button>
+
             <ul class="nav-links">
-                <li><a href="@Url.Action("Index")" class="@(ViewContext.RouteData.Values["action"]?.ToString() == "Index" ? "active" : "")">Home</a></li>
-                <li><a href="@Url.Action("Doctors")" class="@(ViewContext.RouteData.Values["action"]?.ToString() == "Doctors" ? "active" : "")">Find a Doctor</a></li>
-                <li><a href="@Url.Action("Services")" class="@(ViewContext.RouteData.Values["action"]?.ToString() == "Services" ? "active" : "")">Our Services</a></li>
-                <li><a href="@Url.Action("Packages")" class="@(ViewContext.RouteData.Values["action"]?.ToString() == "Packages" ? "active" : "")">Health Packages</a></li>
-                <li><a href="@Url.Action("Contact")" class="@(ViewContext.RouteData.Values["action"]?.ToString() == "Contact" ? "active" : "")">Contact Us</a></li>
+                @if (User.Identity.IsAuthenticated)
+                {
+                    if (User.IsInRole("Admin"))
+                    {
+                        @await Html.PartialAsync("_AdminNav")
+                    }
+                    else if (User.IsInRole("Doctor"))
+                    {
+                        @await Html.PartialAsync("_DoctorNav")
+                    }
+                    else if (User.IsInRole("Receptionist"))
+                    {
+                        @await Html.PartialAsync("_ReceptionistNav")
+                    }
+                    else if (User.IsInRole("Patient"))
+                    {
+                        @await Html.PartialAsync("_PatientNav")
+                    }
+                }
+                else
+                {
+                    @await Html.PartialAsync("_GuestNav")
+                }
             </ul>
+
             <div class="nav-right">
                 <span class="header-date">
                     <i class="fas fa-calendar-alt"></i>
@@ -32,92 +56,13 @@
                 <div class="nav-buttons">
                     @if (User.Identity.IsAuthenticated)
                     {
-                        @if (User.IsInRole("Patient"))
-                        {
-                            <a href="@Url.Action("Dashboard", "Patient")" class="btn btn-outline" style="margin-right: 8px;">
-                                <i class="fas fa-user-md"></i> Dashboard
-                            </a>
-                            <a href="@Url.Action("Appointments", "Patient")" class="btn btn-outline" style="margin-right: 8px;">
-                                <i class="fas fa-calendar-check"></i> Appointments
-                            </a>
-                            <a href="@Url.Action("MyInvoices", "Invoice")" class="btn btn-outline" style="margin-right: 8px;">
-                                <i class="fas fa-file-invoice"></i> My Invoices
-                            </a>
-                            <a href="@Url.Action("Profile", "Patient")" class="btn btn-outline" style="margin-right: 8px;">
-                                <i class="fas fa-user-circle"></i> My Profile
-                            </a>
-                        }
-                        @if (User.IsInRole("Doctor"))
-                        {
-                            <a href="@Url.Action("Dashboard", "Doctor")" class="btn btn-outline" style="margin-right: 8px;">
-                                <i class="fas fa-stethoscope"></i> Dashboard
-                            </a>
-                            <a href="@Url.Action("Appointments", "Doctor")" class="btn btn-outline" style="margin-right: 8px;">
-                                <i class="fas fa-calendar-check"></i> Appointments
-                            </a>
-                            <a href="@Url.Action("PatientHistory", "Doctor")" class="btn btn-outline" style="margin-right: 8px;">
-                                <i class="fas fa-notes-medical"></i> EMR
-                            </a>
-                            <a href="@Url.Action("MyReferrals", "Doctor")" class="btn btn-outline" style="margin-right: 8px;">
-                                <i class="fas fa-share-alt"></i> Referrals
-                                @if (ViewBag.PendingReferrals > 0)
-                                {
-                                    <span class="badge badge-danger">@ViewBag.PendingReferrals</span>
-                                }
-                            </a>
-                            <a href="@Url.Action("MyPatients", "Doctor")" class="btn btn-outline">My Patients
-
-                            </a>
-
-
-                        }
-                        @if (User.IsInRole("Receptionist"))
-                        {
-                            <a href="@Url.Action("Dashboard", "Receptionist")" class="btn btn-outline" style="margin-right: 8px;">
-                                <i class="fas fa-headset"></i> Dashboard
-                            </a>
-                            <a href="@Url.Action("AllAppointments", "Receptionist")" class="btn btn-outline" style="margin-right: 8px;">
-                                <i class="fas fa-calendar-alt"></i> Schedule
-                            </a>
-                            <a href="@Url.Action("PatientLookup", "Receptionist")" class="btn btn-outline" style="margin-right: 8px;">
-                                <i class="fas fa-user-search"></i> Patients
-                            </a>
-                            <a href="@Url.Action("Invoices", "Receptionist")" class="btn btn-outline" style="margin-right: 8px;">
-                                <i class="fas fa-file-invoice"></i> Invoices
-                            </a>
-
-
-                        }
-                        @if (User.IsInRole("Admin"))
-                        {
-                            <a href="@Url.Action("Dashboard", "Admin")" class="btn btn-outline" style="margin-right: 8px;">
-                                <i class="fas fa-crown"></i> Admin
-                            </a>
-                            <a href="@Url.Action("Users", "Admin")" class="btn btn-outline" style="margin-right: 8px;">
-                                <i class="fas fa-users-cog"></i> Users
-                            </a>
-                            <a href="@Url.Action("PendingDoctors", "Admin")" class="btn btn-outline" style="margin-right: 8px;">
-                                <i class="fas fa-user-check"></i> Verify
-                            </a>
-                            <a href="@Url.Action("CreateUser", "Admin")" class="btn btn-outline" style="margin-right: 8px;">
-                                <i class="fas fa-user-plus"></i> Add User
-                            </a>
-                            <a href="@Url.Action("Index", "Invoice")" class="btn btn-outline" style="margin-right: 8px;">
-                                <i class="fas fa-file-invoice"></i> Invoices
-                            </a>
-                                <a href="@Url.Action("NcdDashboard", "Admin")" class="btn btn-outline" style="margin-right: 8px;">
-                                <i class="fas fa-heartbeat"></i> NCD Risk
-                            </a>
-                            <a href="@Url.Action("InsuranceAnalytics", "Admin")" class="btn btn-outline">Insurance</a>
-
-
-                        }
-
                         <span class="navbar-text">
                             <i class="fas fa-user-circle"></i> @User.Identity.Name
                         </span>
                         <form asp-action="Logout" asp-controller="Account" method="post" style="display:inline;">
-                            <button type="submit" class="btn btn-outline" style="background:transparent; border:1px solid #0056a7; color:#0056a7; padding:8px 20px; border-radius:25px; cursor:pointer;">Logout</button>
+                            <button type="submit" class="btn btn-outline" style="background:transparent; border:1px solid #0056a7; color:#0056a7; padding:8px 20px; border-radius:25px; cursor:pointer;">
+                                <i class="fas fa-sign-out-alt"></i> Logout
+                            </button>
                         </form>
                     }
                     else
