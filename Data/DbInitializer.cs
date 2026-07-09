@@ -482,7 +482,6 @@ namespace medicalapp.Data
                 {
                     await context.Invoices.AddRangeAsync(newInvoices);
                     await context.SaveChangesAsync();
-                    Console.WriteLine($"✅ {newInvoices.Count} invoices seeded successfully!");
                 }
             }
 

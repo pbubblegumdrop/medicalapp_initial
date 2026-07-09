@@ -22,7 +22,7 @@
                 <div class="col">
                     <p><strong>Patient:</strong> @Model.Patient?.User?.FirstName @Model.Patient?.User?.LastName</p>
                     <p><strong>Date:</strong> @Model.IssueDate.ToString("dd MMM yyyy")</p>
-                    <p><strong>Status:</strong> 
+                    <p><strong>Status:</strong>
                         <span class="badge @(Model.Status == "Paid" ? "bg-success" : "bg-warning")">
                             @Model.Status
                         </span>
@@ -65,29 +65,28 @@
         </div>
 
         <div class="invoice-actions">
-            @if (User.IsInRole("Admin") || User.IsInRole("Receptionist"))
+            @if (Model.Status == "Unpaid")
             {
-                @if (Model.Status == "Unpaid")
-                {
-                    <form asp-action="MarkAsPaid" method="post" style="display:inline;">
-                        <input type="hidden" name="id" value="@Model.Id" />
-                        <select name="paymentMethod" class="form-control" style="display:inline-block; width:auto;">
-                            <option value="Cash">Cash</option>
-                            <option value="Credit Card">Credit Card</option>
-                            <option value="Online Banking">Online Banking</option>
-                        </select>
-                        <button type="submit" class="btn btn-success">Mark as Paid</button>
-                    </form>
-                }
-                @if (Model.Status == "Paid" && !Model.IsSyncedWithLhdn)
-                {
-                    <form asp-action="SyncWithLhdn" method="post" style="display:inline;">
-                        <input type="hidden" name="id" value="@Model.Id" />
-                        <button type="submit" class="btn btn-info">Sync with LHDN</button>
-                    </form>
-                }
+                <form asp-action="MarkInvoiceAsPaid" method="post" class="inline-form">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" value="@Model.Id" />
+                    <select name="paymentMethod" class="form-control inline-select">
+                        <option value="Cash">Cash</option>
+                        <option value="Credit Card">Credit Card</option>
+                        <option value="Online Banking">Online Banking</option>
+                    </select>
+                    <button type="submit" class="btn btn-success">Mark as Paid</button>
+                </form>
             }
-            <a href="@Url.Action("Index", "Invoice")" class="btn btn-outline">Back to Invoices</a>
+            @if (Model.Status == "Paid" && !Model.IsSyncedWithLhdn)
+            {
+                <form asp-action="SyncInvoiceWithLhdn" method="post" class="inline-form">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" value="@Model.Id" />
+                    <button type="submit" class="btn btn-info">Sync with LHDN</button>
+                </form>
+            }
+            <a href="@Url.Action("Invoices")" class="btn btn-outline">Back to Invoices</a>
         </div>
     </div>
 </div>
@@ -100,7 +99,9 @@
         .invoice-number { color: #666; font-size: 1.2rem; }
         .invoice-details { background: #f8f9fa; padding: 20px; border-radius: 8px; margin-bottom: 20px; }
         .total-row { border-top: 2px solid #003366; font-size: 1.2rem; }
-        .invoice-actions { margin-top: 20px; display: flex; gap: 10px; flex-wrap: wrap; }
+        .invoice-actions { margin-top: 20px; display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+        .inline-form { display: inline-flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+        .inline-select { display: inline-block; width: auto; }
         .badge { padding: 5px 15px; border-radius: 20px; font-size: 0.9rem; }
         .bg-success { background: #28a745; color: white; }
         .bg-warning { background: #ffc107; color: #856404; }

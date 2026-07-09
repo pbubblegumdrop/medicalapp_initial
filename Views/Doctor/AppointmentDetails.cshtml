@@ -290,14 +290,14 @@
                 <div class="action-buttons">
                     @if (Model.Status == "Pending")
                     {
-                        <form asp-action="AcceptAppointment" method="post" style="display:inline;">
+                        <form asp-action="AcceptAppointment" method="post" class="inline-form">
                             @Html.AntiForgeryToken()
                             <input type="hidden" name="id" value="@Model.Id" />
                             <button type="submit" class="btn btn-success">
                                 <i class="fas fa-check"></i> Accept
                             </button>
                         </form>
-                        <form asp-action="RejectAppointment" method="post" style="display:inline;">
+                        <form asp-action="RejectAppointment" method="post" class="inline-form">
                             @Html.AntiForgeryToken()
                             <input type="hidden" name="id" value="@Model.Id" />
                             <button type="submit" class="btn btn-danger" onclick="return confirm('Are you sure you want to reject this appointment?')">
@@ -310,7 +310,7 @@
                         <a href="@Url.Action("Prescribe", new { appointmentId = Model.Id })" class="btn btn-success">
                             <i class="fas fa-prescription"></i> Prescribe
                         </a>
-                        <form asp-action="CompleteAppointment" method="post" style="display:inline;">
+                        <form asp-action="CompleteAppointment" method="post" class="inline-form">
                             @Html.AntiForgeryToken()
                             <input type="hidden" name="id" value="@Model.Id" />
                             <button type="submit" class="btn btn-primary">

@@ -88,10 +88,19 @@
                                 <span class="status-badge @appt.Status.ToLower()">@appt.Status</span>
                             </div>
                             <div class="appointment-actions">
-                                <a href="#" class="btn btn-sm btn-outline">View Details</a>
+                                <a href="@Url.Action("AppointmentDetails", "Patient", new { id = appt.Id })" class="btn btn-sm btn-outline">
+                                    <i class="fas fa-eye"></i> View Details
+                                </a>
                                 @if (appt.Status == "Pending" || appt.Status == "Confirmed")
                                 {
-                                    <a href="#" class="btn btn-sm btn-danger">Cancel</a>
+                                    <form asp-action="CancelAppointment" asp-controller="Patient" method="post" class="inline-form">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@appt.Id" />
+                                        <input type="hidden" name="returnTo" value="Dashboard" />
+                                        <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Are you sure you want to cancel this appointment?')">
+                                            <i class="fas fa-times"></i> Cancel
+                                        </button>
+                                    </form>
                                 }
                             </div>
                         </div>

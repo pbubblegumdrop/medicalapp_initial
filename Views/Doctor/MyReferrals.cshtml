@@ -49,7 +49,7 @@
                                     else
                                     {
                                         <span class="badge badge-warning">⏳ Consent Pending</span>
-                                        <form asp-action="RequestConsent" method="post" style="display:inline;">
+                                        <form asp-action="RequestConsent" method="post" class="inline-form">
                                             @Html.AntiForgeryToken()
                                             <input type="hidden" name="referralId" value="@referral.Id" />
                                             <button type="submit" class="btn btn-sm btn-primary">
@@ -64,14 +64,14 @@
                         <div class="referral-actions">
                             @if (referral.Status == "Pending")
                             {
-                                <form asp-action="AcceptReferral" method="post" style="display:inline;">
+                                <form asp-action="AcceptReferral" method="post" class="inline-form">
                                     @Html.AntiForgeryToken()
                                     <input type="hidden" name="id" value="@referral.Id" />
                                     <button type="submit" class="btn btn-success">
                                         <i class="fas fa-check"></i> Accept
                                     </button>
                                 </form>
-                                <form asp-action="RejectReferral" method="post" style="display:inline;">
+                                <form asp-action="RejectReferral" method="post" class="inline-form">
                                     @Html.AntiForgeryToken()
                                     <input type="hidden" name="id" value="@referral.Id" />
                                     <button type="submit" class="btn btn-danger">

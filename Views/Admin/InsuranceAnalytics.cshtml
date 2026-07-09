@@ -32,7 +32,7 @@
         </div>
 
         <!-- Add Insurance Provider Button -->
-        <div class="d-flex justify-content-between align-items-center" style="margin: 20px 0;">
+        <div class="d-flex justify-content-between align-items-center u-my-20">
             <h4>Insurance Providers</h4>
             <button class="btn btn-primary btn-sm" id="showAddInsuranceForm">
                 <i class="fas fa-plus"></i> Add Provider
@@ -40,7 +40,7 @@
         </div>
 
         <!-- Add Insurance Form -->
-        <div id="addInsuranceForm" style="display: none; background: #f8f9fa; padding: 20px; border-radius: 8px; margin-bottom: 20px;">
+        <div id="addInsuranceForm" class="is-hidden panel-muted">
             <form asp-action="AddInsuranceProvider" method="post">
                 @Html.AntiForgeryToken()
                 <div class="form-row">
@@ -154,11 +154,11 @@
 @section Scripts {
     <script>
         document.getElementById('showAddInsuranceForm').addEventListener('click', function() {
-            document.getElementById('addInsuranceForm').style.display = 'block';
+            document.getElementById('addInsuranceForm').classList.remove('is-hidden');
         });
 
         document.getElementById('hideAddInsuranceForm').addEventListener('click', function() {
-            document.getElementById('addInsuranceForm').style.display = 'none';
+            document.getElementById('addInsuranceForm').classList.add('is-hidden');
         });
     </script>
 }

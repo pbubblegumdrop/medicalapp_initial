@@ -1,90 +1,54 @@
+using System.Diagnostics;
+using MedicalApp.Models;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using medicalapp.Data;
-using System.Linq;
-using System.Threading.Tasks;
+using medicalapp.Services;
 
 namespace medicalapp.Controllers
 {
     public class HomeController : Controller
     {
-        private readonly ApplicationDbContext _context;
+        private readonly IUserService _userService;
 
-        public HomeController(ApplicationDbContext context)
+        public HomeController(IUserService userService)
         {
-            _context = context;
+            _userService = userService;
         }
 
         public IActionResult Index()
         {
-            if (User.Identity?.IsAuthenticated == true)
+            var route = RoleDashboardRoutes.FromPrincipal(User);
+            if (route != null)
             {
-                if (User.IsInRole("Admin"))
-                {
-                    return RedirectToAction("Dashboard", "Admin");
-                }
-                if (User.IsInRole("Doctor"))
-                {
-                    return RedirectToAction("Dashboard", "Doctor");
-                }
-                if (User.IsInRole("Receptionist"))
-                {
-                    return RedirectToAction("Dashboard", "Receptionist");
-                }
-                if (User.IsInRole("Patient"))
-                {
-                    return RedirectToAction("Dashboard", "Patient");
-                }
+                return RedirectToAction(route.Value.Action, route.Value.Controller);
             }
+
             return View();
         }
 
         public async Task<IActionResult> Doctors(string searchTerm = null, string specialty = null)
         {
-            var query = _context.Doctors
-                .Include(d => d.User)
-                .AsQueryable();
+            var result = await _userService.SearchPublicDoctorsAsync(searchTerm, specialty);
 
-            if (!string.IsNullOrEmpty(searchTerm))
+            ViewBag.Specialties = result.Specialties;
+            ViewBag.SelectedSpecialty = result.SelectedSpecialty;
+            ViewBag.SearchTerm = result.SearchTerm;
+
+            return View(result.Doctors);
+        }
+
+        public IActionResult Services() => View();
+
+        public IActionResult Packages() => View();
+
+        public IActionResult Contact() => View();
+
+        [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
+        public IActionResult Error()
+        {
+            return View(new ErrorViewModel
             {
-                query = query.Where(d => 
-                    d.User.FirstName.Contains(searchTerm) || 
-                    d.User.LastName.Contains(searchTerm) ||
-                    d.Specialization.Contains(searchTerm));
-            }
-
-            if (!string.IsNullOrEmpty(specialty) && specialty != "All")
-            {
-                query = query.Where(d => d.Specialization == specialty);
-            }
-
-            var doctors = await query.ToListAsync();
-
-            ViewBag.Specialties = await _context.Doctors
-                .Select(d => d.Specialization)
-                .Distinct()
-                .Where(s => s != null)
-                .ToListAsync();
-
-            ViewBag.SelectedSpecialty = specialty ?? "All";
-            ViewBag.SearchTerm = searchTerm;
-
-            return View(doctors);
-        }
-
-        public IActionResult Services()
-        {
-            return View();
-        }
-
-        public IActionResult Packages()
-        {
-            return View();
-        }
-
-        public IActionResult Contact()
-        {
-            return View();
+                RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier
+            });
         }
     }
 }

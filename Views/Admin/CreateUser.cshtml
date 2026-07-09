@@ -96,7 +96,7 @@
                 </div>
 
                 <!-- Doctor Specific Fields -->
-                <div class="form-section doctor-fields" id="doctorFields" style="display:none;">
+                <div class="form-section doctor-fields is-hidden" id="doctorFields">
                     <h4>Doctor Details</h4>
                     <div class="form-row">
                         <div class="form-group half">
@@ -148,9 +148,9 @@
             var role = document.getElementById('roleSelect').value;
             var doctorFields = document.getElementById('doctorFields');
             if (role === 'Doctor') {
-                doctorFields.style.display = 'block';
+                doctorFields.classList.remove('is-hidden');
             } else {
-                doctorFields.style.display = 'none';
+                doctorFields.classList.add('is-hidden');
             }
         }
 

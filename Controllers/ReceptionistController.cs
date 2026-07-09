@@ -1,348 +1,204 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.Rendering;
-using Microsoft.EntityFrameworkCore;
-using medicalapp.Data;
 using medicalapp.Models;
 using medicalapp.Models.ViewModels;
-using Microsoft.EntityFrameworkCore.Infrastructure;
+using medicalapp.Services;
 
 namespace medicalapp.Controllers
 {
     [Authorize(Roles = "Receptionist")]
     public class ReceptionistController : Controller
     {
-        private readonly ApplicationDbContext _context;
         private readonly UserManager<ApplicationUser> _userManager;
+        private readonly IAppointmentService _appointmentService;
+        private readonly IInvoiceService _invoiceService;
+        private readonly IUserService _userService;
 
-        public ReceptionistController(ApplicationDbContext context, UserManager<ApplicationUser> userManager)
+        public ReceptionistController(
+            UserManager<ApplicationUser> userManager,
+            IAppointmentService appointmentService,
+            IInvoiceService invoiceService,
+            IUserService userService)
         {
-            _context = context;
             _userManager = userManager;
+            _appointmentService = appointmentService;
+            _invoiceService = invoiceService;
+            _userService = userService;
         }
 
-        // GET: Receptionist Dashboard
         public async Task<IActionResult> Dashboard()
         {
-            var today = DateTime.Today;
-            var todayAppointments = await _context.Appointments
-                .Include(a => a.Patient)
-                    .ThenInclude(p => p.User)
-                .Include(a => a.Doctor)
-                    .ThenInclude(d => d.User)
-                .Where(a => a.AppointmentDate.Date == today)
-                .OrderBy(a => a.AppointmentDate)
-                .ThenBy(a => a.StartTime)
-                .ToListAsync();
+            var data = await _appointmentService.GetReceptionistDashboardAsync();
 
-            var pendingCount = await _context.Appointments
-                .CountAsync(a => a.Status == "Pending");
+            ViewBag.TodayCount = data.TodayCount;
+            ViewBag.PendingCount = data.PendingCount;
 
-            var todayCount = todayAppointments.Count;
-
-            ViewBag.TodayCount = todayCount;
-            ViewBag.PendingCount = pendingCount;
-
-            return View(todayAppointments);
+            return View(data.TodayAppointments);
         }
 
-        // GET: Book Appointment
         public async Task<IActionResult> BookAppointment()
         {
-            var viewModel = new ReceptionistBookAppointmentViewModel
-            {
-                Patients = await _context.Patients
-                    .Include(p => p.User)
-                    .Select(p => new SelectListItem
-                    {
-                        Value = p.Id.ToString(),
-                        Text = $"{p.User.FirstName} {p.User.LastName} ({p.User.Email})"
-                    })
-                    .ToListAsync(),
-                Doctors = await _context.Doctors
-                    .Include(d => d.User)
-                    .Where(d => d.IsVerified)
-                    .Select(d => new SelectListItem
-                    {
-                        Value = d.Id.ToString(),
-                        Text = $"Dr. {d.User.FirstName} {d.User.LastName} - {d.Specialization}"
-                    })
-                    .ToListAsync()
-            };
-
+            var viewModel = await _appointmentService.BuildBookingFormAsync();
             return View(viewModel);
         }
 
-        // POST: Book Appointment
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> BookAppointment(ReceptionistBookAppointmentViewModel model)
         {
-
-            Console.WriteLine("=== RECEPTIONIST BOOK APPOINTMENT ===");
-            Console.WriteLine($"PatientId: {model.PatientId}");
-            Console.WriteLine($"DoctorId: {model.DoctorId}");
-            Console.WriteLine($"AppointmentDate: {model.AppointmentDate}");
-            Console.WriteLine($"ReasonForVisit: {model.ReasonForVisit}");
-            Console.WriteLine($"Type: {model.Type}");
-            Console.WriteLine($"ModelState IsValid: {ModelState.IsValid}");
-
             if (!ModelState.IsValid)
             {
-
-                Console.WriteLine("❌ ModelState is INVALID!");
-                foreach (var error in ModelState.Values.SelectMany(v => v.Errors))
-                {
-                    Console.WriteLine($"Error: {error.ErrorMessage}");
-                }
-                // Repopulate dropdowns if validation fails
-                model.Patients = await _context.Patients
-                    .Include(p => p.User)
-                    .Select(p => new SelectListItem
-                    {
-                        Value = p.Id.ToString(),
-                        Text = $"{p.User.FirstName} {p.User.LastName} ({p.User.Email})"
-                    })
-                    .ToListAsync();
-
-                model.Doctors = await _context.Doctors
-                    .Include(d => d.User)
-                    .Where(d => d.IsVerified)
-                    .Select(d => new SelectListItem
-                    {
-                        Value = d.Id.ToString(),
-                        Text = $"Dr. {d.User.FirstName} {d.User.LastName} - {d.Specialization}"
-                    })
-                    .ToListAsync();
-
+                await _appointmentService.PopulateBookingFormAsync(model);
                 return View(model);
             }
 
             var user = await _userManager.GetUserAsync(User);
-            var doctor = await _context.Doctors.FindAsync(model.DoctorId);
-            if (doctor == null)
-            {
-                ModelState.AddModelError("", "Selected doctor not found.");
-                return View(model);
-            }
 
-            var startTime = model.AppointmentDate.TimeOfDay;
-            var endTime = startTime.Add(TimeSpan.FromMinutes(30));
-
-            var appointment = new Appointment
+            var appointment = await _appointmentService.BookAsync(new BookAppointmentRequest
             {
                 PatientId = model.PatientId,
                 DoctorId = model.DoctorId,
                 AppointmentDate = model.AppointmentDate,
-                StartTime = startTime,
-                EndTime = endTime,
-                Status = "Pending",
                 Type = model.Type ?? "In-Person",
                 ReasonForVisit = model.ReasonForVisit ?? string.Empty,
                 Symptoms = model.Symptoms ?? string.Empty,
-                DoctorNotes = string.Empty,
-                ConsultationFee = doctor.ConsultationFee,
-                TaxAmount = doctor.ConsultationFee * 0.06m,
-                TotalAmount = doctor.ConsultationFee * 1.06m,
-                IsPaid = false,
-                PaymentMethod = string.Empty,
-                PaymentReference = string.Empty,
-                PaymentDate = null,
-                CreatedAt = DateTime.Now,
-                CreatedBy = user?.Id ?? "system",
-                UpdatedBy = string.Empty
-            };
+                CreatedBy = user?.Id ?? "system"
+            });
 
-            _context.Appointments.Add(appointment);
-            await _context.SaveChangesAsync();
-
-            TempData["Success"] = "Appointment booked successfully!";
-            return RedirectToAction("AllAppointments");
-        }
-
-        // GET: All Appointments
-        public async Task<IActionResult> AllAppointments(string status = "all")
-        {
-            IQueryable<Appointment> query = _context.Appointments
-                .Include(a => a.Patient)
-                    .ThenInclude(p => p.User)
-                .Include(a => a.Doctor)
-                    .ThenInclude(d => d.User)
-                .Include(a => a.Invoice);
-
-            if (status != "all")
+            if (appointment == null)
             {
-                query = query.Where(a => a.Status.ToLower() == status.ToLower());
+                ModelState.AddModelError(string.Empty, "Selected doctor not found.");
+                await _appointmentService.PopulateBookingFormAsync(model);
+                return View(model);
             }
 
-            var appointments = await query
-                .OrderByDescending(a => a.AppointmentDate)
-                .ThenBy(a => a.StartTime)
-                .ToListAsync();
+            TempData["Success"] = "Appointment booked successfully!";
+            return RedirectToAction(nameof(AllAppointments));
+        }
+
+        public async Task<IActionResult> AllAppointments(string status = "all")
+        {
+            var appointments = await _appointmentService.ListAllAsync(status);
 
             ViewBag.CurrentStatus = status;
             return View(appointments);
         }
 
-        // GET: Patient Registration
         public async Task<IActionResult> RegisterPatient()
         {
-            // ✅ Load insurance providers for the dropdown
-            ViewBag.InsuranceProviders = await _context.InsuranceProviders
-                .Where(p => p.IsActive)
-                .OrderBy(p => p.Name)
-                .ToListAsync();
-
+            ViewBag.InsuranceProviders = await _userService.GetActiveInsuranceProvidersAsync();
             return View();
         }
 
-        // POST: Patient Registration
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> RegisterPatient(ReceptionistRegisterPatientViewModel model)
         {
             if (!ModelState.IsValid)
             {
+                ViewBag.InsuranceProviders = await _userService.GetActiveInsuranceProvidersAsync();
                 return View(model);
             }
 
-            // Check if user already exists
-            var existingUser = await _userManager.FindByEmailAsync(model.Email);
-            if (existingUser != null)
+            var result = await _userService.CreatePatientAsync(new CreatePatientRequest
             {
-                ModelState.AddModelError("Email", "A user with this email already exists.");
-                return View(model);
-            }
-
-            var user = new ApplicationUser
-            {
-                UserName = model.Email,
-                Email = model.Email,
                 FirstName = model.FirstName,
                 LastName = model.LastName,
+                Email = model.Email,
                 ICNumber = model.ICNumber,
                 Gender = model.Gender,
                 DateOfBirth = model.DateOfBirth,
-                IsActive = true,
-                CreatedAt = DateTime.Now
-            };
+                Password = model.Password,
+                EmergencyContactName = model.EmergencyContactName,
+                EmergencyContactPhone = model.EmergencyContactPhone,
+                EmergencyContactRelationship = model.EmergencyContactRelationship,
+                InsuranceProvider = model.InsuranceProvider,
+                InsurancePolicyNumber = model.InsurancePolicyNumber,
+                InsuranceExpiryDate = model.InsuranceExpiryDate
+            });
 
-            var result = await _userManager.CreateAsync(user, model.Password);
-            if (result.Succeeded)
+            if (result.EmailAlreadyExists)
             {
-                await _userManager.AddToRoleAsync(user, "Patient");
+                ModelState.AddModelError(nameof(model.Email), "A user with this email already exists.");
+                ViewBag.InsuranceProviders = await _userService.GetActiveInsuranceProvidersAsync();
+                return View(model);
+            }
 
-                var patient = new Patient
+            if (!result.Success)
+            {
+                foreach (var error in result.Errors)
                 {
-                    UserId = user.Id,
-                    EmergencyContactName = model.EmergencyContactName,
-                    EmergencyContactPhone = model.EmergencyContactPhone,
-                    EmergencyContactRelationship = model.EmergencyContactRelationship,
-                    CreatedAt = DateTime.Now,
-                    InsuranceProvider = model.InsuranceProvider,
-                    InsurancePolicyNumber = model.InsurancePolicyNumber,
-                    InsuranceExpiryDate = model.InsuranceExpiryDate,
-                };
+                    ModelState.AddModelError(string.Empty, error);
+                }
 
-                _context.Patients.Add(patient);
-                await _context.SaveChangesAsync();
-
-                TempData["Success"] = "Patient registered successfully!";
-                return RedirectToAction("Dashboard");
+                ViewBag.InsuranceProviders = await _userService.GetActiveInsuranceProvidersAsync();
+                return View(model);
             }
 
-            foreach (var error in result.Errors)
-            {
-                ModelState.AddModelError("", error.Description);
-            }
-
-            return View(model);
+            TempData["Success"] = "Patient registered successfully!";
+            return RedirectToAction(nameof(Dashboard));
         }
 
-        // POST: Check-in Patient
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> CheckIn(int id)
         {
-            var appointment = await _context.Appointments.FindAsync(id);
-            if (appointment == null)
+            var result = await _appointmentService.CheckInAsync(id, User.Identity?.Name ?? string.Empty);
+            if (result.NotFound)
             {
                 return NotFound();
             }
 
-            appointment.Status = "InProgress";
-            appointment.UpdatedAt = DateTime.Now;
-            await _context.SaveChangesAsync();
-
             TempData["Success"] = "Patient checked in successfully!";
-            return RedirectToAction("Dashboard");
+            return RedirectToAction(nameof(Dashboard));
         }
 
-        // POST: Check-out Patient
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> CheckOut(int id)
         {
-            var appointment = await _context.Appointments.FindAsync(id);
-            if (appointment == null)
+            var result = await _appointmentService.CheckOutAsync(id, User.Identity?.Name ?? string.Empty);
+            if (result.NotFound)
             {
                 return NotFound();
             }
 
-            appointment.Status = "Completed";
-            appointment.UpdatedAt = DateTime.Now;
-            await _context.SaveChangesAsync();
+            if (result.InvalidStatus)
+            {
+                TempData["Error"] = "Cannot check out an appointment that is already completed or cancelled.";
+                return RedirectToAction(nameof(Dashboard));
+            }
 
             TempData["Success"] = "Patient checked out successfully!";
-            return RedirectToAction("Dashboard");
+            return RedirectToAction(nameof(Dashboard));
         }
+
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> RecordConsent(int id, string method)
         {
-            var consent = await _context.PatientConsents.FindAsync(id);
-            if (consent == null) return NotFound();
+            var result = await _userService.RecordConsentAsync(
+                id,
+                method,
+                User.Identity?.Name ?? string.Empty);
 
-            consent.Status = "Signed";
-            consent.SignedDate = DateTime.Now;
-            consent.SignatureMethod = method;
-            consent.SignedBy = User.Identity.Name;
-
-            await _context.SaveChangesAsync();
+            if (result.NotFound)
+            {
+                return NotFound();
+            }
 
             TempData["Success"] = "Patient consent recorded successfully!";
-            return RedirectToAction("Invoices");
+            return RedirectToAction(nameof(Invoices));
         }
 
-        // GET: Invoices (Receptionist view)
         public async Task<IActionResult> Invoices(string status = "all", string searchTerm = null)
         {
-            var query = _context.Invoices
-                .Include(i => i.Patient)
-                    .ThenInclude(p => p.User)
-                .Include(i => i.Appointment)
-                    .ThenInclude(a => a.Doctor)
-                    .ThenInclude(d => d.User)
-                .AsQueryable();
-
-            // Filter by status
-            if (status != "all")
+            var invoices = await _invoiceService.GetInvoicesAsync(new InvoiceListFilter
             {
-                query = query.Where(i => i.Status.ToLower() == status.ToLower());
-            }
-
-            // Search by patient name
-            if (!string.IsNullOrEmpty(searchTerm))
-            {
-                query = query.Where(i =>
-                    i.Patient.User.FirstName.Contains(searchTerm) ||
-                    i.Patient.User.LastName.Contains(searchTerm) ||
-                    i.InvoiceNumber.Contains(searchTerm));
-            }
-
-            var invoices = await query
-                .OrderByDescending(i => i.IssueDate)
-                .ToListAsync();
+                Status = status,
+                SearchTerm = searchTerm
+            });
 
             ViewBag.CurrentStatus = status;
             ViewBag.SearchTerm = searchTerm;
@@ -350,51 +206,40 @@ namespace medicalapp.Controllers
             return View(invoices);
         }
 
-
-        // POST: Mark Invoice as Paid
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> MarkInvoiceAsPaid(int id, string paymentMethod)
+        public async Task<IActionResult> GenerateInvoice(int appointmentId)
         {
-            var invoice = await _context.Invoices
-                .Include(i => i.Appointment)
-                .FirstOrDefaultAsync(i => i.Id == id);
+            var result = await _invoiceService.GenerateForAppointmentAsync(new GenerateInvoiceRequest
+            {
+                AppointmentId = appointmentId,
+                CreatedBy = User.Identity?.Name ?? string.Empty
+            });
 
-            if (invoice == null)
+            if (result.AppointmentNotFound)
             {
                 return NotFound();
             }
 
-            invoice.Status = "Paid";
-            invoice.PaymentDate = DateTime.Now;
-            invoice.PaymentMethod = paymentMethod;
-            invoice.PaymentReference = $"PAY-{DateTime.Now.Year}-{new Random().Next(10000, 99999)}";
-
-            // Update appointment payment status
-            if (invoice.Appointment != null)
-            {
-                invoice.Appointment.IsPaid = true;
-                invoice.Appointment.PaymentDate = DateTime.Now;
-                invoice.Appointment.PaymentMethod = paymentMethod;
-            }
-
-            await _context.SaveChangesAsync();
-
-            TempData["Success"] = $"Invoice marked as paid. Payment Method: {paymentMethod}";
-            return RedirectToAction("InvoiceDetails", new { id = id });
+            return RedirectToAction(nameof(InvoiceDetails), new { id = result.InvoiceId });
         }
 
-        // GET: Invoice Details (Receptionist view)
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> MarkInvoiceAsPaid(int id, string paymentMethod)
+        {
+            var result = await _invoiceService.MarkAsPaidAsync(id, paymentMethod);
+
+            if (result.NotFound)
+            {
+                return NotFound();
+            }
+
+            TempData["Success"] = $"Invoice marked as paid. Payment Method: {paymentMethod}";
+            return RedirectToAction(nameof(InvoiceDetails), new { id });
+        }
+
         public async Task<IActionResult> InvoiceDetails(int id)
         {
-            var invoice = await _context.Invoices
-                .Include(i => i.Patient)
-                    .ThenInclude(p => p.User)
-                .Include(i => i.Appointment)
-                    .ThenInclude(a => a.Doctor)
-                    .ThenInclude(d => d.User)
-                .FirstOrDefaultAsync(i => i.Id == id);
-
+            var invoice = await _invoiceService.GetByIdAsync(id);
             if (invoice == null)
             {
                 return NotFound();
@@ -403,360 +248,215 @@ namespace medicalapp.Controllers
             return View(invoice);
         }
 
-        // GET: Appointment Details (Receptionist view)
         public async Task<IActionResult> AppointmentDetails(int id)
         {
-            var appointment = await _context.Appointments
-                .Include(a => a.Patient)
-                    .ThenInclude(p => p.User)
-                .Include(a => a.Doctor)
-                    .ThenInclude(d => d.User)
-                .FirstOrDefaultAsync(a => a.Id == id);
-
-            if (appointment == null)
-            {
-                return NotFound();
-            }
-
-            return View(appointment);
+            var appointment = await _appointmentService.GetDetailsAsync(id);
+            return appointment == null ? NotFound() : View(appointment);
         }
 
-        // GET: Cancel Appointment (Receptionist)
         public async Task<IActionResult> CancelAppointment(int id)
         {
-            var appointment = await _context.Appointments
-                .Include(a => a.Patient)
-                    .ThenInclude(p => p.User)
-                .Include(a => a.Doctor)
-                    .ThenInclude(d => d.User)
-                .FirstOrDefaultAsync(a => a.Id == id);
-
+            var appointment = await _appointmentService.GetDetailsAsync(id);
             if (appointment == null)
             {
                 return NotFound();
             }
 
-            if (appointment.Status == "Completed" || appointment.Status == "Cancelled")
+            if (!_appointmentService.CanCancel(appointment.Status))
             {
                 TempData["Error"] = "Cannot cancel an appointment that is already completed or cancelled.";
-                return RedirectToAction("AllAppointments");
+                return RedirectToAction(nameof(AllAppointments));
             }
 
             return View(appointment);
         }
 
-        // POST: Cancel Appointment (Receptionist)
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> CancelAppointment(int id, string cancellationReason)
         {
-            var appointment = await _context.Appointments.FindAsync(id);
-            if (appointment == null)
+            var result = await _appointmentService.CancelByStaffAsync(
+                id,
+                cancellationReason,
+                User.Identity?.Name ?? string.Empty);
+
+            if (result.NotFound)
             {
                 return NotFound();
             }
 
-            if (appointment.Status == "Completed" || appointment.Status == "Cancelled")
+            if (result.InvalidStatus)
             {
                 TempData["Error"] = "Cannot cancel an appointment that is already completed or cancelled.";
-                return RedirectToAction("AllAppointments");
+                return RedirectToAction(nameof(AllAppointments));
             }
-
-            appointment.Status = "Cancelled";
-            appointment.UpdatedAt = DateTime.Now;
-            appointment.UpdatedBy = User.Identity.Name;
-            appointment.DoctorNotes = $"Cancelled by receptionist. Reason: {cancellationReason ?? "Not specified"}";
-
-            await _context.SaveChangesAsync();
 
             TempData["Success"] = "Appointment cancelled successfully!";
-            return RedirectToAction("AllAppointments");
+            return RedirectToAction(nameof(AllAppointments));
         }
 
-        // GET: Reschedule Appointment (Receptionist)
         public async Task<IActionResult> RescheduleAppointment(int id)
         {
-            var appointment = await _context.Appointments
-                .Include(a => a.Patient)
-                    .ThenInclude(p => p.User)
-                .Include(a => a.Doctor)
-                    .ThenInclude(d => d.User)
-                .FirstOrDefaultAsync(a => a.Id == id);
-
-            if (appointment == null)
+            var viewModel = await _appointmentService.BuildRescheduleViewModelAsync(id);
+            if (viewModel == null)
             {
-                return NotFound();
-            }
+                var appointment = await _appointmentService.GetDetailsAsync(id);
+                if (appointment == null)
+                {
+                    return NotFound();
+                }
 
-            if (appointment.Status == "Completed" || appointment.Status == "Cancelled")
-            {
                 TempData["Error"] = "Cannot reschedule an appointment that is already completed or cancelled.";
-                return RedirectToAction("AllAppointments");
+                return RedirectToAction(nameof(AllAppointments));
             }
-
-            var viewModel = new RescheduleAppointmentViewModel
-            {
-                AppointmentId = appointment.Id,
-                PatientName = $"{appointment.Patient.User.FirstName} {appointment.Patient.User.LastName}",
-                DoctorName = $"Dr. {appointment.Doctor.User.FirstName} {appointment.Doctor.User.LastName}",
-                CurrentDate = appointment.AppointmentDate,
-                CurrentStartTime = appointment.StartTime,
-                CurrentEndTime = appointment.EndTime,
-                NewAppointmentDate = appointment.AppointmentDate,
-                NewStartTime = appointment.StartTime,
-                NewEndTime = appointment.EndTime
-            };
 
             return View(viewModel);
         }
 
-        // POST: Reschedule Appointment (Receptionist)
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> RescheduleAppointment(RescheduleAppointmentViewModel model)
         {
             if (!ModelState.IsValid)
             {
+                await _appointmentService.PopulateRescheduleDisplayAsync(model);
                 return View(model);
             }
 
-            var appointment = await _context.Appointments.FindAsync(model.AppointmentId);
-            if (appointment == null)
+            if (model.NewEndTime <= model.NewStartTime)
+            {
+                ModelState.AddModelError(string.Empty, "End time must be after start time.");
+                await _appointmentService.PopulateRescheduleDisplayAsync(model);
+                return View(model);
+            }
+
+            var result = await _appointmentService.RescheduleAsync(new RescheduleAppointmentRequest
+            {
+                AppointmentId = model.AppointmentId,
+                NewAppointmentDate = model.NewAppointmentDate,
+                NewStartTime = model.NewStartTime.ToTimeSpan(),
+                NewEndTime = model.NewEndTime.ToTimeSpan(),
+                UpdatedBy = User.Identity?.Name ?? string.Empty,
+                Audience = RescheduleAudience.Staff
+            });
+
+            if (result.NotFound)
             {
                 return NotFound();
             }
 
-            if (appointment.Status == "Completed" || appointment.Status == "Cancelled")
+            if (result.InvalidStatus)
             {
                 TempData["Error"] = "Cannot reschedule an appointment that is already completed or cancelled.";
-                return RedirectToAction("AllAppointments");
+                return RedirectToAction(nameof(AllAppointments));
             }
 
-            // Check if the new slot is available (optional)
-            var conflictingAppointment = await _context.Appointments
-                .AnyAsync(a => a.DoctorId == appointment.DoctorId 
-                            && a.Id != appointment.Id
-                            && a.AppointmentDate.Date == model.NewAppointmentDate.Date
-                            && a.Status != "Cancelled"
-                            && ((model.NewStartTime >= a.StartTime && model.NewStartTime < a.EndTime)
-                                || (model.NewEndTime > a.StartTime && model.NewEndTime <= a.EndTime)
-                                || (model.NewStartTime <= a.StartTime && model.NewEndTime >= a.EndTime)));
-
-            if (conflictingAppointment)
+            if (result.SlotConflict)
             {
-                ModelState.AddModelError("", "The selected time slot is already booked. Please choose a different time.");
+                ModelState.AddModelError(string.Empty, "The selected time slot is already booked. Please choose a different time.");
+                await _appointmentService.PopulateRescheduleDisplayAsync(model);
                 return View(model);
             }
 
-            // Update appointment
-            appointment.AppointmentDate = model.NewAppointmentDate;
-            appointment.StartTime = model.NewStartTime;
-            appointment.EndTime = model.NewEndTime;
-            appointment.UpdatedAt = DateTime.Now;
-            appointment.UpdatedBy = User.Identity.Name;
-            appointment.Status = "Pending"; // Reset status to pending for doctor re-approval
-
-            await _context.SaveChangesAsync();
-
             TempData["Success"] = "Appointment rescheduled successfully!";
-            return RedirectToAction("AllAppointments");
+            return RedirectToAction(nameof(AllAppointments));
         }
 
-        // GET: Update Patient Demographics
         public async Task<IActionResult> UpdatePatient(int id)
         {
-            var patient = await _context.Patients
-                .Include(p => p.User)
-                .FirstOrDefaultAsync(p => p.Id == id);
-
-            if (patient == null)
+            var viewModel = await _userService.GetUpdatePatientDemographicsAsync(id);
+            if (viewModel == null)
             {
                 return NotFound();
             }
 
-            ViewBag.InsuranceProviders = await _context.InsuranceProviders
-                    .Where(p => p.IsActive)
-                    .OrderBy(p => p.Name)
-                    .ToListAsync();
-
-            var viewModel = new UpdatePatientDemographicsViewModel
-            {
-                PatientId = patient.Id,
-                FirstName = patient.User.FirstName,
-                LastName = patient.User.LastName,
-                ICNumber = patient.User.ICNumber,
-                PhoneNumber = patient.User.PhoneNumber,
-                Email = patient.User.Email,
-                //Address = patient.User.Address,
-                EmergencyContactName = patient.EmergencyContactName,
-                EmergencyContactPhone = patient.EmergencyContactPhone,
-                EmergencyContactRelationship = patient.EmergencyContactRelationship,
-                InsuranceProvider = patient.InsuranceProvider,
-                InsurancePolicyNumber = patient.InsurancePolicyNumber,
-                InsuranceExpiryDate = patient.InsuranceExpiryDate
-            };
-
+            ViewBag.InsuranceProviders = await _userService.GetActiveInsuranceProvidersAsync();
             return View(viewModel);
         }
 
-        // POST: Update Patient Demographics
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> UpdatePatient(UpdatePatientDemographicsViewModel model)
         {
             if (!ModelState.IsValid)
             {
+                ViewBag.InsuranceProviders = await _userService.GetActiveInsuranceProvidersAsync();
                 return View(model);
             }
 
-            var patient = await _context.Patients
-                .Include(p => p.User)
-                .FirstOrDefaultAsync(p => p.Id == model.PatientId);
+            var result = await _userService.UpdatePatientDemographicsAsync(new UpdatePatientDemographicsRequest
+            {
+                PatientId = model.PatientId,
+                PhoneNumber = model.PhoneNumber,
+                Email = model.Email,
+                EmergencyContactName = model.EmergencyContactName,
+                EmergencyContactPhone = model.EmergencyContactPhone,
+                EmergencyContactRelationship = model.EmergencyContactRelationship,
+                InsuranceProvider = model.InsuranceProvider,
+                InsurancePolicyNumber = model.InsurancePolicyNumber,
+                InsuranceExpiryDate = model.InsuranceExpiryDate
+            });
 
-            if (patient == null)
+            if (result.NotFound)
             {
                 return NotFound();
             }
-
-            // ✅ Update demographic data (NOT clinical)
-            patient.User.PhoneNumber = model.PhoneNumber;
-            patient.User.Email = model.Email;
-            //patient.User.Address = model.Address;
-            patient.EmergencyContactName = model.EmergencyContactName;
-            patient.EmergencyContactPhone = model.EmergencyContactPhone;
-            patient.EmergencyContactRelationship = model.EmergencyContactRelationship;
-            patient.InsuranceProvider = model.InsuranceProvider;
-            patient.InsurancePolicyNumber = model.InsurancePolicyNumber;
-            patient.InsuranceExpiryDate = model.InsuranceExpiryDate;
-            await _context.SaveChangesAsync();
 
             TempData["Success"] = "Patient demographics updated successfully!";
-            return RedirectToAction("PatientLookup");
+            return RedirectToAction(nameof(PatientLookup));
         }
 
-
-        // GET: Patient Details (Read-only view for Receptionist)
         public async Task<IActionResult> PatientDetails(int id)
         {
-            var patient = await _context.Patients
-                .Include(p => p.User)
-                .FirstOrDefaultAsync(p => p.Id == id);
-
-            if (patient == null)
-            {
-                return NotFound();
-            }
-
-            return View(patient);
+            var patient = await _userService.GetPatientByIdAsync(id);
+            return patient == null ? NotFound() : View(patient);
         }
 
-        // GET: Patient Lookup
         public async Task<IActionResult> PatientLookup(string searchTerm = null)
         {
-            var patients = new List<Patient>();
-
-            if (!string.IsNullOrEmpty(searchTerm))
-            {
-                patients = await _context.Patients
-                    .Include(p => p.User)
-                    .Where(p => 
-                        p.User.FirstName.Contains(searchTerm) ||
-                        p.User.LastName.Contains(searchTerm) ||
-                        p.User.ICNumber.Contains(searchTerm) ||
-                        p.User.Email.Contains(searchTerm) ||
-                        p.User.PhoneNumber.Contains(searchTerm))
-                    .OrderBy(p => p.User.FirstName)
-                    .ToListAsync();
-            }
+            var patients = await _userService.SearchPatientsAsync(searchTerm);
 
             ViewBag.SearchTerm = searchTerm;
             return View(patients);
         }
 
-        // GET: Book Appointment for Referred Patient
         public async Task<IActionResult> BookReferredAppointment(int patientId, int doctorId)
         {
-            var patient = await _context.Patients
-                .Include(p => p.User)
-                .FirstOrDefaultAsync(p => p.Id == patientId);
-
-            var doctor = await _context.Doctors
-                .Include(d => d.User)
-                .FirstOrDefaultAsync(d => d.Id == doctorId);
-
-            if (patient == null || doctor == null)
-            {
-                return NotFound();
-            }
-
-            var viewModel = new ReceptionistBookAppointmentViewModel
-            {
-                PatientId = patientId,
-                DoctorId = doctorId,
-                PatientName = $"{patient.User.FirstName} {patient.User.LastName}",
-                DoctorName = $"Dr. {doctor.User.FirstName} {doctor.User.LastName}",
-                AppointmentDate = DateTime.Now.AddDays(1), // Default to tomorrow
-                ReasonForVisit = "Referred by another doctor"
-            };
-
-            return View(viewModel);
+            var viewModel = await _appointmentService.BuildReferredBookingViewModelAsync(patientId, doctorId);
+            return viewModel == null ? NotFound() : View(viewModel);
         }
 
-        // POST: Book Appointment for Referred Patient
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> BookReferredAppointment(ReceptionistBookAppointmentViewModel model)
         {
             if (!ModelState.IsValid)
             {
+                await _appointmentService.PopulateReferredBookingNamesAsync(model);
                 return View(model);
             }
 
             var user = await _userManager.GetUserAsync(User);
-            var doctor = await _context.Doctors.FindAsync(model.DoctorId);
-            if (doctor == null)
-            {
-                ModelState.AddModelError("", "Selected doctor not found.");
-                return View(model);
-            }
 
-            var startTime = model.AppointmentDate.TimeOfDay;
-            var endTime = startTime.Add(TimeSpan.FromMinutes(30));
-
-            var appointment = new Appointment
+            var appointment = await _appointmentService.BookAsync(new BookAppointmentRequest
             {
                 PatientId = model.PatientId,
                 DoctorId = model.DoctorId,
                 AppointmentDate = model.AppointmentDate,
-                StartTime = startTime,
-                EndTime = endTime,
-                Status = "Pending",
                 Type = model.Type,
                 ReasonForVisit = model.ReasonForVisit ?? "Referred by another doctor",
-                Symptoms = string.Empty,
-                DoctorNotes = string.Empty,
-                ConsultationFee = doctor.ConsultationFee,
-                TaxAmount = doctor.ConsultationFee * 0.06m,
-                TotalAmount = doctor.ConsultationFee * 1.06m,
-                IsPaid = false,
-                CreatedAt = DateTime.Now,
-                CreatedBy = user?.Id ?? "system",
-                UpdatedBy = string.Empty
-            };
+                CreatedBy = user?.Id ?? "system"
+            });
 
-            _context.Appointments.Add(appointment);
-            await _context.SaveChangesAsync();
+            if (appointment == null)
+            {
+                ModelState.AddModelError(string.Empty, "Selected doctor not found.");
+                await _appointmentService.PopulateReferredBookingNamesAsync(model);
+                return View(model);
+            }
 
-            TempData["Success"] = $"Appointment booked successfully with Dr. {doctor.User.FirstName} {doctor.User.LastName}!";
-            return RedirectToAction("AllAppointments");
+            TempData["Success"] = $"Appointment booked successfully with {model.DoctorName}!";
+            return RedirectToAction(nameof(AllAppointments));
         }
-
-
-
-        
-
-
-
-
     }
 }

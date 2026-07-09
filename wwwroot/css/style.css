@@ -244,6 +244,69 @@ body {
     font-weight: 500;
 }
 
+.nav-user-link {
+    text-decoration: none;
+    color: #003366;
+    margin-right: 15px;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.nav-user-icon {
+    font-size: 1.1rem;
+    color: #0056a7;
+}
+
+.nav-inline-form {
+    display: inline;
+}
+
+.nav-logout-btn {
+    background: transparent;
+    border: 1px solid #0056a7;
+    color: #0056a7;
+    padding: 8px 20px;
+    border-radius: 25px;
+    cursor: pointer;
+}
+
+.footer-bottom-authenticated {
+    border-top: none;
+    padding-top: 0;
+    margin-top: 0;
+    text-align: center;
+}
+
+.inline-form {
+    display: inline;
+}
+
+.u-my-20 {
+    margin: 20px 0;
+}
+
+.panel-muted {
+    background: #f8f9fa;
+    padding: 20px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+}
+
+.is-hidden {
+    display: none;
+}
+
+.special-notes-card {
+    border-left: 4px solid #dc3545;
+}
+
+.special-notes-value {
+    color: #dc3545;
+    font-weight: 600;
+}
+
 /* Mobile Toggle */
 .navbar .nav-toggle {
     display: none !important;
