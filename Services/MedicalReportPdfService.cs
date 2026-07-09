@@ -44,6 +44,6 @@ public class MedicalReportPdfService : IMedicalReportPdfService
             lines.Add(request.ReportContent);
         }
 
-        return SimplePdfDocument.Create("MediCloud Medical Report", lines);
+        return SimplePdfDocument.Create("SmartClinic Medical Report", lines);
     }
 }

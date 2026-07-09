@@ -1,5 +1,5 @@
 ﻿@{
-    ViewData["Title"] = "MediCloud Hospital - Your Health, Our Priority";
+    ViewData["Title"] = "SmartClinic Hospital - Your Health, Our Priority";
     Layout = "_Layout";
 }
 
@@ -9,7 +9,8 @@
         <h1>Your Health, Our Priority</h1>
         <p>Expert care you can trust. With multiple locations and a team of dedicated specialists, we're here for you and your family.</p>
         <div class="hero-buttons">
-            <a href="@Url.Action("Packages")" class="btn btn-primary btn-lg">Book Appointment</a>
+            <a href="@Url.Action("Login", "Account", new { returnUrl = Url.Action("BookAppointment", "Patient") })" class="btn btn-outline-light btn-lg">Book Appointment</a>
+            <a href="@Url.Action("Register", "Account")" class="btn btn-outline-light btn-lg">Register</a>
             <a href="@Url.Action("Services")" class="btn btn-outline-light btn-lg">View Our Services</a>
         </div>
     </div>

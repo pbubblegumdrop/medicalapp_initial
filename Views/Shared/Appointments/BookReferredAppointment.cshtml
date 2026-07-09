@@ -1,7 +1,7 @@
 @model medicalapp.Models.ViewModels.ReceptionistBookAppointmentViewModel
 
 @{
-    ViewData["Title"] = "Book Referred Appointment - MediCloud";
+    ViewData["Title"] = "Book Referred Appointment - SmartClinic";
     Layout = "_Layout";
     var slotsController = User.IsInRole("Doctor") ? "Doctor" : "Receptionist";
 }
