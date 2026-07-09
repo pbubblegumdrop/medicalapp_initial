@@ -9,7 +9,7 @@ namespace medicalapp.Services;
 
 public class UserService : IUserService
 {
-    private const string DefaultClinicName = "MediCloud Hospital";
+    private const string DefaultClinicName = "SmartClinic Hospital";
     private const string DefaultClinicAddress = "123 Jalan Medik, 47100 Puchong";
     private const string DefaultClinicPhone = "03-1234 5678";
 

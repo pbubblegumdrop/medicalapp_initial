@@ -26,11 +26,11 @@ namespace medicalapp.Data
             }
 
             // Seed default users
-            await SeedUser(userManager, roleManager, "admin@medicloud.com", "Admin123!", "Admin", "User", new[] { "Admin" });
-            await SeedUser(userManager, roleManager, "doctor@medicloud.com", "Doctor123!", "Dr.", "Siti", new[] { "Doctor" });
-            await SeedUser(userManager, roleManager, "patient@medicloud.com", "Patient123!", "Patient", "User", new[] { "Patient" });
+            await SeedUser(userManager, roleManager, "admin@SmartClinic.com", "Admin123!", "Admin", "User", new[] { "Admin" });
+            await SeedUser(userManager, roleManager, "doctor@SmartClinic.com", "Doctor123!", "Dr.", "Siti", new[] { "Doctor" });
+            await SeedUser(userManager, roleManager, "patient@SmartClinic.com", "Patient123!", "Patient", "User", new[] { "Patient" });
 
-            var receptionistEmail = "receptionist@medicloud.com";
+            var receptionistEmail = "receptionist@SmartClinic.com";
             var receptionistUser = await userManager.FindByEmailAsync(receptionistEmail);
             if (receptionistUser == null)
             {
@@ -54,8 +54,8 @@ namespace medicalapp.Data
             }
 
 
-            // Seed Doctor profile for doctor@medicloud.com
-            var doctorUser = await userManager.FindByEmailAsync("doctor@medicloud.com");
+            // Seed Doctor profile for doctor@SmartClinic.com
+            var doctorUser = await userManager.FindByEmailAsync("doctor@SmartClinic.com");
             if (doctorUser != null)
             {
                 var existingDoctor = await context.Doctors.FirstOrDefaultAsync(d => d.UserId == doctorUser.Id);
@@ -74,15 +74,15 @@ namespace medicalapp.Data
                         YearsOfExperience = 12,
                         Bio = "Experienced cardiologist with expertise in heart disease prevention and treatment.",
                         Qualifications = "MD, MBBS, Fellowship in Cardiology",
-                        ClinicName = "MediCloud Hospital",
+                        ClinicName = "SmartClinic Hospital",
                         ClinicAddress = "123 Jalan Medik, 47100 Puchong",
                         ClinicPhone = "03-1234 5678"
                     });
                 }
             }
 
-            // Seed Patient profile for patient@medicloud.com
-            var patientUser = await userManager.FindByEmailAsync("patient@medicloud.com");
+            // Seed Patient profile for patient@SmartClinic.com
+            var patientUser = await userManager.FindByEmailAsync("patient@SmartClinic.com");
             if (patientUser != null)
             {
                 var existingPatient = await context.Patients.FirstOrDefaultAsync(p => p.UserId == patientUser.Id);
@@ -131,14 +131,14 @@ namespace medicalapp.Data
 
             var doctorData = new List<(string email, string firstName, string lastName, string specialization, string department, decimal fee, int experience)>
             {
-                ("doctor.cardiologist@medicloud.com", "Dr.", "Aminah", "Cardiology", "Cardiology Department", 180.00m, 15),
-                ("doctor.pediatrician@medicloud.com", "Dr.", "Ravi", "Pediatrics", "Pediatrics Department", 130.00m, 10),
-                ("doctor.orthopedic@medicloud.com", "Dr.", "Siti", "Orthopedics", "Orthopedics Department", 160.00m, 12),
-                ("doctor.neurologist@medicloud.com", "Dr.", "Ahmad", "Neurology", "Neurology Department", 190.00m, 18),
-                ("doctor.dermatologist@medicloud.com", "Dr.", "Mei Ling", "Dermatology", "Dermatology Department", 140.00m, 8),
-                ("doctor.ophthalmologist@medicloud.com", "Dr.", "Tan", "Ophthalmology", "Ophthalmology Department", 150.00m, 11),
-                ("doctor.ent@medicloud.com", "Dr.", "Kumar", "ENT", "ENT Department", 135.00m, 9),
-                ("doctor.psychiatrist@medicloud.com", "Dr.", "Chong", "Psychiatry", "Psychiatry Department", 170.00m, 14)
+                ("doctor.cardiologist@SmartClinic.com", "Dr.", "Aminah", "Cardiology", "Cardiology Department", 180.00m, 15),
+                ("doctor.pediatrician@SmartClinic.com", "Dr.", "Ravi", "Pediatrics", "Pediatrics Department", 130.00m, 10),
+                ("doctor.orthopedic@SmartClinic.com", "Dr.", "Siti", "Orthopedics", "Orthopedics Department", 160.00m, 12),
+                ("doctor.neurologist@SmartClinic.com", "Dr.", "Ahmad", "Neurology", "Neurology Department", 190.00m, 18),
+                ("doctor.dermatologist@SmartClinic.com", "Dr.", "Mei Ling", "Dermatology", "Dermatology Department", 140.00m, 8),
+                ("doctor.ophthalmologist@SmartClinic.com", "Dr.", "Tan", "Ophthalmology", "Ophthalmology Department", 150.00m, 11),
+                ("doctor.ent@SmartClinic.com", "Dr.", "Kumar", "ENT", "ENT Department", 135.00m, 9),
+                ("doctor.psychiatrist@SmartClinic.com", "Dr.", "Chong", "Psychiatry", "Psychiatry Department", 170.00m, 14)
             };
 
             foreach (var doc in doctorData)
@@ -174,7 +174,7 @@ namespace medicalapp.Data
                             YearsOfExperience = doc.experience,
                             Bio = $"Specializes in {doc.specialization} with {doc.experience} years of experience.",
                             Qualifications = "MD, MBBS",
-                            ClinicName = "MediCloud Hospital",
+                            ClinicName = "SmartClinic Hospital",
                             ClinicAddress = "123 Jalan Medik, 47100 Puchong",
                             ClinicPhone = "03-1234 5678"
                         });
@@ -417,7 +417,7 @@ namespace medicalapp.Data
                                 Description = $"Test results and findings from consultation.",
                                 RecordDate = appt.AppointmentDate,
                                 UploadedAt = appt.AppointmentDate,
-                                UploadedBy = "doctor@medicloud.com",
+                                UploadedBy = "doctor@SmartClinic.com",
                                 Status = "Active",
                                 IsConfidential = false
                             });
