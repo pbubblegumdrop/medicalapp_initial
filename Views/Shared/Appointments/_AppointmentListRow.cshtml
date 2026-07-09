@@ -1,0 +1,138 @@
+@model medicalapp.Models.ViewModels.AppointmentListItemViewModel
+
+@{
+    var layout = ViewData["Layout"] as AppointmentListLayout? ?? AppointmentListLayout.Doctor;
+    var showDate = (layout is not AppointmentListLayout.DoctorDashboard
+        and not AppointmentListLayout.ReceptionistDashboard)
+        || layout == AppointmentListLayout.DoctorPending;
+    var statusInline = layout is AppointmentListLayout.Doctor
+        or AppointmentListLayout.Receptionist
+        or AppointmentListLayout.DoctorDashboard
+        or AppointmentListLayout.ReceptionistDashboard;
+    var cardClass = layout == AppointmentListLayout.DoctorPending ? "appointment-card pending" : "appointment-card";
+}
+
+<div class="@cardClass">
+    <div class="appointment-info">
+        @if (showDate)
+        {
+            <span class="appt-date">@Model.AppointmentDate.ToString("dd MMM yyyy")</span>
+        }
+        <span class="appt-time">@Model.StartTime.ToString(@"hh\:mm")</span>
+
+        @if (layout is AppointmentListLayout.Doctor or AppointmentListLayout.DoctorDashboard or AppointmentListLayout.DoctorPending)
+        {
+            <span class="appt-patient">@Model.PatientName</span>
+            <span class="appt-reason">@Model.ReasonForVisit</span>
+        }
+
+        @if (layout is AppointmentListLayout.Receptionist or AppointmentListLayout.ReceptionistDashboard)
+        {
+            <span class="appt-patient">@Model.PatientName</span>
+            <span class="appt-doctor">@Model.DoctorName</span>
+            <span class="appt-reason">@Model.ReasonForVisit</span>
+        }
+
+        @if (layout is AppointmentListLayout.Patient or AppointmentListLayout.PatientDashboard)
+        {
+            <span class="appt-doctor">@Model.DoctorName</span>
+            <span class="appt-department">@Model.DoctorSpecialization</span>
+        }
+
+        @if (statusInline)
+        {
+            @await Html.PartialAsync("_StatusBadge", Model.Status)
+        }
+    </div>
+
+    @if (!statusInline)
+    {
+        <div class="appointment-status">
+            @await Html.PartialAsync("_StatusBadge", Model.Status)
+        </div>
+    }
+
+    <div class="appointment-actions">
+        @switch (layout)
+        {
+            case AppointmentListLayout.DoctorPending:
+                <a href="@Url.Action("AppointmentDetails", "Doctor", new { id = Model.Id })" class="btn btn-sm btn-primary">Review</a>
+                break;
+
+            case AppointmentListLayout.Doctor:
+                <a href="@Url.Action("AppointmentDetails", "Doctor", new { id = Model.Id })" class="btn btn-sm btn-outline">View</a>
+                break;
+
+            case AppointmentListLayout.DoctorDashboard:
+                <a href="@Url.Action("AppointmentDetails", "Doctor", new { id = Model.Id })" class="btn btn-sm btn-outline">View</a>
+                break;
+
+            case AppointmentListLayout.Receptionist:
+                <a href="@Url.Action("AppointmentDetails", "Receptionist", new { id = Model.Id })" class="btn btn-sm btn-outline">
+                    <i class="fas fa-eye"></i> View
+                </a>
+                @if (Model.Status == "Completed")
+                {
+                    if (Model.HasInvoice && Model.InvoiceId.HasValue)
+                    {
+                        <a href="@Url.Action("InvoiceDetails", "Receptionist", new { id = Model.InvoiceId })" class="btn btn-sm btn-success">
+                            <i class="fas fa-file-invoice"></i> Invoice
+                        </a>
+                    }
+                    else
+                    {
+                        <a href="@Url.Action("GenerateInvoice", "Receptionist", new { appointmentId = Model.Id })" class="btn btn-sm btn-primary">
+                            <i class="fas fa-plus"></i> Create Invoice
+                        </a>
+                    }
+                }
+                break;
+
+            case AppointmentListLayout.ReceptionistDashboard:
+                @if (Model.Status == "Pending")
+                {
+                    <form asp-action="CheckIn" asp-controller="Receptionist" method="post" class="inline-form">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="id" value="@Model.Id" />
+                        <button type="submit" class="btn btn-sm btn-success">Check In</button>
+                    </form>
+                }
+                @if (Model.Status == "InProgress")
+                {
+                    <form asp-action="CheckOut" asp-controller="Receptionist" method="post" class="inline-form">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="id" value="@Model.Id" />
+                        <button type="submit" class="btn btn-sm btn-primary">Check Out</button>
+                    </form>
+                }
+                break;
+
+            case AppointmentListLayout.Patient:
+            case AppointmentListLayout.PatientDashboard:
+                <a href="@Url.Action("AppointmentDetails", "Patient", new { id = Model.Id })" class="btn btn-sm btn-outline">
+                    <i class="fas fa-eye"></i> View Details
+                </a>
+                @if (Model.Status is "Pending" or "Confirmed")
+                {
+                    if (layout == AppointmentListLayout.Patient)
+                    {
+                        <a href="@Url.Action("RescheduleAppointment", "Patient", new { id = Model.Id })" class="btn btn-sm btn-outline">
+                            <i class="fas fa-calendar-alt"></i> Reschedule
+                        </a>
+                    }
+                    <form asp-action="CancelAppointment" asp-controller="Patient" method="post" class="inline-form">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="id" value="@Model.Id" />
+                        @if (layout == AppointmentListLayout.PatientDashboard)
+                        {
+                            <input type="hidden" name="returnTo" value="Dashboard" />
+                        }
+                        <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Are you sure you want to cancel this appointment?')">
+                            <i class="fas fa-times"></i> Cancel
+                        </button>
+                    </form>
+                }
+                break;
+        }
+    </div>
+</div>

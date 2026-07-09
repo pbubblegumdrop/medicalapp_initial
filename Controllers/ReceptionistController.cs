@@ -30,11 +30,7 @@ namespace medicalapp.Controllers
         public async Task<IActionResult> Dashboard()
         {
             var data = await _appointmentService.GetReceptionistDashboardAsync();
-
-            ViewBag.TodayCount = data.TodayCount;
-            ViewBag.PendingCount = data.PendingCount;
-
-            return View(data.TodayAppointments);
+            return View(data.ViewModel);
         }
 
         public async Task<IActionResult> BookAppointment()
@@ -194,16 +190,15 @@ namespace medicalapp.Controllers
 
         public async Task<IActionResult> Invoices(string status = "all", string searchTerm = null)
         {
-            var invoices = await _invoiceService.GetInvoicesAsync(new InvoiceListFilter
-            {
-                Status = status,
-                SearchTerm = searchTerm
-            });
+            var viewModel = await _invoiceService.GetListPageAsync(
+                new InvoiceListFilter
+                {
+                    Status = status,
+                    SearchTerm = searchTerm
+                },
+                InvoiceListPageKind.Receptionist);
 
-            ViewBag.CurrentStatus = status;
-            ViewBag.SearchTerm = searchTerm;
-
-            return View(invoices);
+            return View(viewModel);
         }
 
         public async Task<IActionResult> GenerateInvoice(int appointmentId)
@@ -239,19 +234,29 @@ namespace medicalapp.Controllers
 
         public async Task<IActionResult> InvoiceDetails(int id)
         {
-            var invoice = await _invoiceService.GetByIdAsync(id);
-            if (invoice == null)
+            var viewModel = await _invoiceService.GetDetailsPageAsync(id, InvoiceDetailsPageKind.Receptionist);
+            if (viewModel == null)
             {
                 return NotFound();
             }
 
-            return View(invoice);
+            return View(viewModel);
         }
 
         public async Task<IActionResult> AppointmentDetails(int id)
         {
             var appointment = await _appointmentService.GetDetailsAsync(id);
-            return appointment == null ? NotFound() : View(appointment);
+            if (appointment == null)
+            {
+                return NotFound();
+            }
+
+            var viewModel = AppointmentDetailsViewModel.FromAppointment(
+                appointment,
+                AppointmentDetailsAudience.Receptionist,
+                _appointmentService.CanCancel);
+
+            return View(viewModel);
         }
 
         public async Task<IActionResult> CancelAppointment(int id)
@@ -423,17 +428,21 @@ namespace medicalapp.Controllers
         public async Task<IActionResult> BookReferredAppointment(int patientId, int doctorId)
         {
             var viewModel = await _appointmentService.BuildReferredBookingViewModelAsync(patientId, doctorId);
-            return viewModel == null ? NotFound() : View(viewModel);
+            return viewModel == null
+                ? NotFound()
+                : View("~/Views/Shared/Appointments/BookReferredAppointment.cshtml", viewModel);
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> BookReferredAppointment(ReceptionistBookAppointmentViewModel model)
         {
+            const string referredView = "~/Views/Shared/Appointments/BookReferredAppointment.cshtml";
+
             if (!ModelState.IsValid)
             {
                 await _appointmentService.PopulateReferredBookingNamesAsync(model);
-                return View(model);
+                return View(referredView, model);
             }
 
             var user = await _userManager.GetUserAsync(User);
@@ -452,7 +461,7 @@ namespace medicalapp.Controllers
             {
                 ModelState.AddModelError(string.Empty, "Selected doctor not found.");
                 await _appointmentService.PopulateReferredBookingNamesAsync(model);
-                return View(model);
+                return View(referredView, model);
             }
 
             TempData["Success"] = $"Appointment booked successfully with {model.DoctorName}!";

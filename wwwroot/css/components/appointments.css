@@ -1,0 +1,71 @@
+/* Appointment shared partials */
+
+.appointment-summary {
+    background: #f8f9fa;
+    padding: 15px 20px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+}
+
+.appointment-summary p { margin: 8px 0; }
+
+.details-container { padding: 40px 0; }
+.details-container h2 { color: #003366; margin-bottom: 5px; }
+
+.details-card {
+    background: white;
+    padding: 30px;
+    border-radius: 12px;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+    max-width: 760px;
+    margin-top: 20px;
+}
+
+.details-card .section {
+    margin-top: 0;
+    margin-bottom: 25px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid #eee;
+}
+
+.details-card .section:last-child {
+    border-bottom: none;
+    margin-bottom: 0;
+    padding-bottom: 0;
+}
+
+.details-card .section h3 {
+    color: #003366;
+    margin-bottom: 15px;
+    font-size: 1.1rem;
+}
+
+.details-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px 25px;
+}
+
+.detail-item.full-width { grid-column: 1 / -1; }
+
+.detail-label {
+    display: block;
+    font-size: 0.8rem;
+    color: #888;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.detail-value {
+    display: block;
+    font-size: 1rem;
+    color: #003366;
+    font-weight: 500;
+}
+
+.action-section { padding-top: 4px; }
+
+@media (max-width: 768px) {
+    .details-grid { grid-template-columns: 1fr; gap: 8px; }
+}

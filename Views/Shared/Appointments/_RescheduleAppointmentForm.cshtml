@@ -1,0 +1,61 @@
+@model medicalapp.Models.ViewModels.RescheduleAppointmentViewModel
+@{
+    var showPatientName = ViewData["ShowPatientName"] as bool? ?? false;
+    var showValidationSummary = ViewData["ShowValidationSummary"] as bool? ?? false;
+    var cancelUrl = ViewData["CancelUrl"] as string ?? Url.Action("Appointments");
+    var submitLabel = ViewData["SubmitLabel"] as string ?? "Reschedule";
+}
+
+<div class="reschedule-card">
+    <div class="current-info">
+        <h4>Current Appointment</h4>
+        <div class="info-grid">
+            @if (showPatientName)
+            {
+                <div><strong>Patient:</strong> @Model.PatientName</div>
+            }
+            <div><strong>Doctor:</strong> @Model.DoctorName</div>
+            <div><strong>Date:</strong> @Model.CurrentDate.ToString("dd MMM yyyy")</div>
+            <div><strong>Time:</strong> @Model.CurrentStartTime.ToString("HH:mm") - @Model.CurrentEndTime.ToString("HH:mm")</div>
+        </div>
+    </div>
+
+    <form asp-action="RescheduleAppointment" method="post">
+        @Html.AntiForgeryToken()
+        @if (showValidationSummary)
+        {
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+        }
+        <input type="hidden" asp-for="AppointmentId" />
+
+        <div class="form-section">
+            <h4>New Appointment Details</h4>
+
+            <div class="form-group">
+                <label asp-for="NewAppointmentDate"></label>
+                <input asp-for="NewAppointmentDate" class="form-control" type="date" />
+                <span asp-validation-for="NewAppointmentDate" class="text-danger"></span>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group half">
+                    <label asp-for="NewStartTime"></label>
+                    <input asp-for="NewStartTime" class="form-control" type="time" />
+                    <span asp-validation-for="NewStartTime" class="text-danger"></span>
+                </div>
+                <div class="form-group half">
+                    <label asp-for="NewEndTime"></label>
+                    <input asp-for="NewEndTime" class="form-control" type="time" />
+                    <span asp-validation-for="NewEndTime" class="text-danger"></span>
+                </div>
+            </div>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">
+                <i class="fas fa-save"></i> @submitLabel
+            </button>
+            <a href="@cancelUrl" class="btn btn-outline">Cancel</a>
+        </div>
+    </form>
+</div>

@@ -1,0 +1,19 @@
+@model medicalapp.Models.ViewModels.EmptyStateViewModel
+
+<div class="empty-state">
+    @if (!string.IsNullOrEmpty(Model.IconClass))
+    {
+        <i class="@Model.IconClass"></i>
+    }
+    <p>
+        @Model.Message
+        @if (!string.IsNullOrEmpty(Model.LinkUrl) && !string.IsNullOrEmpty(Model.LinkText))
+        {
+            <a href="@Model.LinkUrl">@Model.LinkText</a>
+        }
+    </p>
+    @if (!string.IsNullOrEmpty(Model.SubMessage))
+    {
+        <p class="text-muted">@Model.SubMessage</p>
+    }
+</div>

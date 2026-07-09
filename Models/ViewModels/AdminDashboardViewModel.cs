@@ -13,5 +13,21 @@ namespace medicalapp.Models.ViewModels
 
         public List<ApplicationUser> RecentUsers { get; set; } = new();
         public List<Appointment> RecentAppointments { get; set; } = new();
+
+        public List<DashboardChartCountItem> AppointmentStatusChart { get; set; } = new();
+        public List<DashboardChartAmountItem> MonthlyRevenueChart { get; set; } = new();
+    }
+
+    public class DashboardChartCountItem
+    {
+        public string Label { get; set; } = string.Empty;
+        public int Count { get; set; }
+        public string Color { get; set; } = "#6c757d";
+    }
+
+    public class DashboardChartAmountItem
+    {
+        public string Label { get; set; } = string.Empty;
+        public decimal Amount { get; set; }
     }
 }

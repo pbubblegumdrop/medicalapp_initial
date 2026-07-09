@@ -33,6 +33,52 @@ public class AdminService : IAdminService
 
     public async Task<AdminDashboardViewModel> GetDashboardAsync(CancellationToken cancellationToken = default)
     {
+        var statusCounts = await _context.Appointments
+            .GroupBy(a => a.Status)
+            .Select(g => new { Status = g.Key, Count = g.Count() })
+            .ToListAsync(cancellationToken);
+
+        var statusMap = statusCounts.ToDictionary(x => x.Status, x => x.Count, StringComparer.OrdinalIgnoreCase);
+
+        int CountForStatus(string status) =>
+            statusMap.TryGetValue(status, out var count) ? count : 0;
+
+        var appointmentStatusChart = new List<DashboardChartCountItem>
+        {
+            new() { Label = "Pending", Count = CountForStatus("Pending"), Color = "#ffc107" },
+            new() { Label = "Confirmed", Count = CountForStatus("Confirmed"), Color = "#28a745" },
+            new() { Label = "In Progress", Count = CountForStatus("InProgress"), Color = "#17a2b8" },
+            new() { Label = "Completed", Count = CountForStatus("Completed"), Color = "#6c757d" },
+            new() { Label = "Cancelled", Count = CountForStatus("Cancelled"), Color = "#dc3545" }
+        };
+
+        var paidInvoices = await _context.Invoices
+            .Where(i => i.Status == "Paid")
+            .Select(i => new { i.TotalAmount, RevenueDate = i.PaymentDate ?? i.IssueDate })
+            .ToListAsync(cancellationToken);
+
+        var monthStarts = Enumerable.Range(0, 6)
+            .Select(offset =>
+            {
+                var date = DateTime.Today.AddMonths(-5 + offset);
+                return new DateTime(date.Year, date.Month, 1);
+            })
+            .ToList();
+
+        var monthlyRevenueChart = monthStarts.Select(monthStart =>
+        {
+            var monthEnd = monthStart.AddMonths(1);
+            var total = paidInvoices
+                .Where(i => i.RevenueDate >= monthStart && i.RevenueDate < monthEnd)
+                .Sum(i => i.TotalAmount);
+
+            return new DashboardChartAmountItem
+            {
+                Label = monthStart.ToString("MMM"),
+                Amount = total
+            };
+        }).ToList();
+
         return new AdminDashboardViewModel
         {
             TotalUsers = await _userManager.Users.CountAsync(cancellationToken),
@@ -41,8 +87,7 @@ public class AdminService : IAdminService
             TotalAppointments = await _context.Appointments.CountAsync(cancellationToken),
             TodayAppointments = await _context.Appointments
                 .CountAsync(a => a.AppointmentDate.Date == DateTime.Today, cancellationToken),
-            PendingAppointments = await _context.Appointments
-                .CountAsync(a => a.Status == "Pending", cancellationToken),
+            PendingAppointments = CountForStatus("Pending"),
             RecentUsers = await _userManager.Users
                 .OrderByDescending(u => u.CreatedAt)
                 .Take(5)
@@ -54,7 +99,9 @@ public class AdminService : IAdminService
                     .ThenInclude(d => d.User)
                 .OrderByDescending(a => a.CreatedAt)
                 .Take(5)
-                .ToListAsync(cancellationToken)
+                .ToListAsync(cancellationToken),
+            AppointmentStatusChart = appointmentStatusChart,
+            MonthlyRevenueChart = monthlyRevenueChart
         };
     }
 
@@ -225,18 +272,6 @@ public class AdminService : IAdminService
         var patientName = $"{patient.User?.FirstName} {patient.User?.LastName}".Trim();
         return FollowUpResult.Succeeded(patientName);
     }
-
-    public SystemSettingsViewModel GetSettings() =>
-        new()
-        {
-            ClinicName = "MediCloud Hospital",
-            ClinicAddress = "123 Jalan Medik, 47100 Puchong",
-            ClinicPhone = "03-1234 5678",
-            ClinicEmail = "info@medicloud.com"
-        };
-
-    public bool TryUpdateSettings(SystemSettingsViewModel model) =>
-        model != null;
 
     private List<string> LoadDepartments()
     {

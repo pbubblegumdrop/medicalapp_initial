@@ -7,66 +7,30 @@
 
 <div class="appointments-container">
     <div class="container">
-        <h2>📋 My Appointments</h2>
+        <h2>My Appointments</h2>
+        @await Html.PartialAsync("_TempDataAlerts")
 
-        @if (TempData["Success"] != null)
+        @await Html.PartialAsync("Appointments/_AppointmentStatusFilterTabs", new AppointmentStatusFilterViewModel
         {
-            <div class="alert alert-success">@TempData["Success"]</div>
-        }
-        @if (TempData["Error"] != null)
-        {
-            <div class="alert alert-danger">@TempData["Error"]</div>
-        }
-
-        <div class="filter-tabs">
-            <a href="#" class="filter-tab active" data-filter="all">All</a>
-            <a href="#" class="filter-tab" data-filter="Pending">Pending</a>
-            <a href="#" class="filter-tab" data-filter="Confirmed">Confirmed</a>
-            <a href="#" class="filter-tab" data-filter="Completed">Completed</a>
-            <a href="#" class="filter-tab" data-filter="Cancelled">Cancelled</a>
-            
-        </div>
+            Mode = "client",
+            IncludeInProgress = false
+        })
 
         @if (Model.Any())
         {
             <div class="appointment-list">
                 @foreach (var appt in Model.OrderByDescending(a => a.AppointmentDate))
                 {
-                    <div class="appointment-card">
-                        <div class="appointment-info">
-                            <span class="appt-date">@appt.AppointmentDate.ToString("dd MMM yyyy")</span>
-                            <span class="appt-time">@appt.StartTime.ToString(@"hh\:mm")</span>
-                            <span class="appt-doctor">Dr. @appt.Doctor?.User?.FirstName @appt.Doctor?.User?.LastName</span>
-                            <span class="appt-department">@appt.Doctor?.Specialization</span>
-                        </div>
-                        <div class="appointment-status">
-                            <span class="status-badge @appt.Status.ToLower()">@appt.Status</span>
-                        </div>
-                        <div class="appointment-actions">
-                        <a href="@Url.Action("AppointmentDetails", "Patient", new { id = appt.Id })" class="btn btn-sm btn-outline">
-                            <i class="fas fa-eye"></i> View Details
-                        </a>
-                            @if (appt.Status == "Pending" || appt.Status == "Confirmed")
-                            {
-                                <a href="@Url.Action("RescheduleAppointment", "Patient", new { id = appt.Id })" class="btn btn-sm btn-outline">
-                                    <i class="fas fa-calendar-alt"></i> Reschedule
-                                </a>
-                                <form asp-action="CancelAppointment" asp-controller="Patient" method="post" style="display:inline;">
-                                    @Html.AntiForgeryToken()
-                                    <input type="hidden" name="id" value="@appt.Id" />
-                                    <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Are you sure you want to cancel this appointment?')">
-                                        <i class="fas fa-times"></i> Cancel
-                                    </button>
-                                </form>
-                            }
-                        </div>
-                    </div>
+                    @await Html.PartialAsync(
+                        "Appointments/_AppointmentListRow",
+                        AppointmentListItemViewModel.FromAppointment(appt),
+                        new ViewDataDictionary(ViewData) { { "Layout", AppointmentListLayout.Patient } })
                 }
             </div>
         }
         else
         {
-            <p class="empty-state">No appointments found.</p>
+            @await Html.PartialAsync("_EmptyState", new EmptyStateViewModel { Message = "No appointments found." })
         }
 
         <div class="quick-actions">
@@ -77,135 +41,3 @@
         </div>
     </div>
 </div>
-
-@section Styles {
-    <style>
-        .appointments-container {
-            padding: 40px 0;
-        }
-
-        .appointments-container h2 {
-            color: #003366;
-            margin-bottom: 20px;
-        }
-
-        .filter-tabs {
-            display: flex;
-            gap: 10px;
-            margin-bottom: 25px;
-            flex-wrap: wrap;
-        }
-
-        .filter-tab {
-            padding: 8px 18px;
-            border-radius: 20px;
-            background: #f4f6f9;
-            color: #666;
-            text-decoration: none;
-            font-size: 0.9rem;
-            transition: all 0.3s ease;
-        }
-
-        .filter-tab:hover {
-            background: #e9ecef;
-        }
-
-        .filter-tab.active {
-            background: #0056a7;
-            color: white;
-        }
-
-        .appointment-card {
-            background: white;
-            padding: 15px 20px;
-            border-radius: 10px;
-            margin-bottom: 12px;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 10px;
-        }
-
-        .appointment-info {
-            display: flex;
-            gap: 20px;
-            align-items: center;
-            flex-wrap: wrap;
-        }
-
-        .appt-date { font-weight: 600; color: #003366; }
-        .appt-time { color: #333; }
-        .appt-doctor { color: #0056a7; font-weight: 500; }
-        .appt-department { color: #666; font-size: 0.9rem; }
-
-        .status-badge {
-            padding: 4px 12px;
-            border-radius: 20px;
-            font-size: 0.8rem;
-            font-weight: 600;
-        }
-
-        .status-badge.pending { background: #ffc107; color: #856404; }
-        .status-badge.confirmed { background: #28a745; color: white; }
-        .status-badge.completed { background: #17a2b8; color: white; }
-        .status-badge.cancelled { background: #dc3545; color: white; }
-
-        .quick-actions {
-            margin-top: 30px;
-            display: flex;
-            gap: 15px;
-            flex-wrap: wrap;
-        }
-
-        .empty-state {
-            text-align: center;
-            padding: 40px 20px;
-            background: #f8f9fa;
-            border-radius: 10px;
-            color: #666;
-        }
-
-        .btn-sm { padding: 5px 12px; font-size: 0.85rem; }
-        .btn-danger { background: #dc3545; color: white; border: none; }
-        .btn-danger:hover { background: #c82333; }
-
-        .alert {
-            padding: 12px 20px;
-            border-radius: 8px;
-            margin-bottom: 20px;
-        }
-        .alert-success { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
-        .alert-danger { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
-    </style>
-}
-
-@section Scripts {
-    <script>
-        $(document).ready(function () {
-            $('.filter-tab').on('click', function (e) {
-                e.preventDefault();
-                
-                // Toggle active class on tabs
-                $('.filter-tab').removeClass('active');
-                $(this).addClass('active');
-                
-                const filter = $(this).data('filter');
-                
-                if (filter === 'all') {
-                    $('.appointment-card').show();
-                } else {
-                    $('.appointment-card').each(function () {
-                        const status = $(this).find('.status-badge').text().trim();
-                        if (status.toLowerCase() === filter.toLowerCase()) {
-                            $(this).show();
-                        } else {
-                            $(this).hide();
-                        }
-                    });
-                }
-            });
-        });
-    </script>
-}

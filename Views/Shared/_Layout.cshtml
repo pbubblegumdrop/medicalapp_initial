@@ -5,8 +5,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>@ViewData["Title"]</title>
     <link rel="stylesheet" href="~/css/style.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/components/invoices.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/components/appointments.css" asp-append-version="true" />
+    @if (ViewData["PageCss"] is string pageCss)
+    {
+        <link rel="stylesheet" href="@pageCss" asp-append-version="true" />
+    }
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
-    @RenderSection("Styles", required: false)
 </head>
 <body>
 
@@ -28,24 +33,24 @@
                 {
                     if (User.IsInRole("Admin"))
                     {
-                        @await Html.PartialAsync("_AdminNav")
+                        @await Html.PartialAsync("Nav/_AdminNav")
                     }
                     else if (User.IsInRole("Doctor"))
                     {
-                        @await Html.PartialAsync("_DoctorNav")
+                        @await Html.PartialAsync("Nav/_DoctorNav")
                     }
                     else if (User.IsInRole("Receptionist"))
                     {
-                        @await Html.PartialAsync("_ReceptionistNav")
+                        @await Html.PartialAsync("Nav/_ReceptionistNav")
                     }
                     else if (User.IsInRole("Patient"))
                     {
-                        @await Html.PartialAsync("_PatientNav")
+                        @await Html.PartialAsync("Nav/_PatientNav")
                     }
                 }
                 else
                 {
-                    @await Html.PartialAsync("_GuestNav")
+                    @await Html.PartialAsync("Nav/_GuestNav")
                 }
             </ul>
 

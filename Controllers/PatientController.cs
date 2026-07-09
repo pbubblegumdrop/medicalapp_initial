@@ -14,17 +14,20 @@ namespace medicalapp.Controllers
         private readonly IAppointmentService _appointmentService;
         private readonly IInvoiceService _invoiceService;
         private readonly IUserService _userService;
+        private readonly IMedicalReportPdfService _medicalReportPdfService;
 
         public PatientController(
             UserManager<ApplicationUser> userManager,
             IAppointmentService appointmentService,
             IInvoiceService invoiceService,
-            IUserService userService)
+            IUserService userService,
+            IMedicalReportPdfService medicalReportPdfService)
         {
             _userManager = userManager;
             _appointmentService = appointmentService;
             _invoiceService = invoiceService;
             _userService = userService;
+            _medicalReportPdfService = medicalReportPdfService;
         }
 
         public async Task<IActionResult> Dashboard()
@@ -162,7 +165,51 @@ namespace medicalapp.Controllers
             }
 
             TempData["Success"] = "Your medical report request has been submitted to your selected doctor.";
-            return RedirectToAction(nameof(Dashboard));
+            return RedirectToAction(nameof(MyMedicalReports));
+        }
+
+        public async Task<IActionResult> MyMedicalReports()
+        {
+            var context = await RequirePatientAsync();
+            if (context.ErrorResult != null)
+            {
+                return context.ErrorResult;
+            }
+
+            var requests = await _userService.GetMedicalReportRequestsForPatientAsync(context.Patient!.Id);
+            return View(requests);
+        }
+
+        public async Task<IActionResult> MedicalReportDetails(int id)
+        {
+            var context = await RequirePatientAsync();
+            if (context.ErrorResult != null)
+            {
+                return context.ErrorResult;
+            }
+
+            var viewModel = await _userService.GetMedicalReportDetailsForPatientAsync(context.Patient!.Id, id);
+            return viewModel == null ? NotFound() : View(viewModel);
+        }
+
+        public async Task<IActionResult> DownloadMedicalReport(int id)
+        {
+            var context = await RequirePatientAsync();
+            if (context.ErrorResult != null)
+            {
+                return context.ErrorResult;
+            }
+
+            var request = await _userService.GetApprovedMedicalReportForDownloadAsync(context.Patient!.Id, id);
+            if (request == null)
+            {
+                return NotFound();
+            }
+
+            var patientName = $"{context.User!.FirstName} {context.User.LastName}";
+            var pdfBytes = _medicalReportPdfService.Generate(request, patientName);
+            var fileName = $"medical-report-{id}-{DateTime.UtcNow:yyyyMMdd}.pdf";
+            return File(pdfBytes, "application/pdf", fileName);
         }
 
         public async Task<IActionResult> RescheduleAppointment(int id)
@@ -296,7 +343,17 @@ namespace medicalapp.Controllers
                 context.Patient!.Id,
                 includePrescriptions: true);
 
-            return appointment == null ? NotFound() : View(appointment);
+            if (appointment == null)
+            {
+                return NotFound();
+            }
+
+            var viewModel = AppointmentDetailsViewModel.FromAppointment(
+                appointment,
+                AppointmentDetailsAudience.Patient,
+                _appointmentService.CanCancel);
+
+            return View(viewModel);
         }
 
         public async Task<IActionResult> MyInvoices()
@@ -307,12 +364,14 @@ namespace medicalapp.Controllers
                 return context.ErrorResult;
             }
 
-            var invoices = await _invoiceService.GetInvoicesAsync(new InvoiceListFilter
-            {
-                PatientId = context.Patient!.Id
-            });
+            var viewModel = await _invoiceService.GetListPageAsync(
+                new InvoiceListFilter
+                {
+                    PatientId = context.Patient!.Id
+                },
+                InvoiceListPageKind.Patient);
 
-            return View(invoices);
+            return View(viewModel);
         }
 
         public async Task<IActionResult> InvoiceDetails(int id)
@@ -323,8 +382,12 @@ namespace medicalapp.Controllers
                 return context.ErrorResult;
             }
 
-            var invoice = await _invoiceService.GetByIdAsync(id, context.Patient!.Id);
-            return invoice == null ? NotFound() : View(invoice);
+            var viewModel = await _invoiceService.GetDetailsPageAsync(
+                id,
+                InvoiceDetailsPageKind.Patient,
+                context.Patient!.Id);
+
+            return viewModel == null ? NotFound() : View(viewModel);
         }
 
         private async Task<PatientActionContext> RequirePatientAsync(bool loginRedirect = false)

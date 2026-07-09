@@ -1,0 +1,79 @@
+@model medicalapp.Models.ViewModels.PatientMedicalReportDetailsViewModel
+
+@{
+    ViewData["PageCss"] = "~/css/pages/patient.css";
+    ViewData["Title"] = "Medical Report Details - MediCloud";
+    Layout = "_Layout";
+}
+
+<div class="request-container">
+    <div class="container">
+        <h2>📄 Medical Report Details</h2>
+        <p class="text-muted">Requested from <strong>@Model.DoctorName</strong></p>
+        @await Html.PartialAsync("_TempDataAlerts")
+
+        <div class="request-card" style="max-width: 800px;">
+            <div class="request-header">
+                <span class="request-status status-@Model.Status.ToLower()">@Model.Status</span>
+                <span class="request-date">Requested @Model.RequestDate.ToString("dd MMM yyyy")</span>
+                @if (Model.ResponseDate.HasValue)
+                {
+                    <span class="request-date">Responded @Model.ResponseDate.Value.ToString("dd MMM yyyy")</span>
+                }
+            </div>
+
+            <div class="request-body">
+                <p><strong>Reason:</strong> @Model.Reason</p>
+                @if (Model.DateFrom.HasValue || Model.DateTo.HasValue)
+                {
+                    <p><strong>Date Range:</strong>
+                        @(Model.DateFrom?.ToString("dd MMM yyyy") ?? "Start")
+                        to
+                        @(Model.DateTo?.ToString("dd MMM yyyy") ?? "Present")
+                    </p>
+                }
+
+                @if (Model.Status == "Pending")
+                {
+                    <p class="text-muted">Your request is awaiting review by the doctor.</p>
+                }
+
+                @if (Model.Status == "Approved")
+                {
+                    @if (!string.IsNullOrWhiteSpace(Model.ReportSummary))
+                    {
+                        <div class="section" style="margin-top: 16px;">
+                            <h3>Summary</h3>
+                            <p>@Model.ReportSummary</p>
+                        </div>
+                    }
+                    @if (!string.IsNullOrWhiteSpace(Model.ReportContent))
+                    {
+                        <div class="section" style="margin-top: 16px;">
+                            <h3>Full Report</h3>
+                            <p style="white-space: pre-wrap;">@Model.ReportContent</p>
+                        </div>
+                    }
+                }
+
+                @if (Model.Status == "Rejected" && !string.IsNullOrWhiteSpace(Model.RejectionReason))
+                {
+                    <div class="section" style="margin-top: 16px;">
+                        <h3>Rejection Reason</h3>
+                        <p style="white-space: pre-wrap;">@Model.RejectionReason</p>
+                    </div>
+                }
+            </div>
+
+            <div class="form-actions">
+                @if (Model.CanDownload)
+                {
+                    <a href="@Url.Action("DownloadMedicalReport", new { id = Model.Id })" class="btn btn-success">
+                        <i class="fas fa-file-pdf"></i> Download PDF
+                    </a>
+                }
+                <a href="@Url.Action("MyMedicalReports")" class="btn btn-outline">Back to Reports</a>
+            </div>
+        </div>
+    </div>
+</div>

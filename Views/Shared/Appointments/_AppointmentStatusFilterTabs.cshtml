@@ -1,0 +1,62 @@
+@model medicalapp.Models.ViewModels.AppointmentStatusFilterViewModel
+
+@{
+    var tabs = new List<(string Value, string Label)>
+    {
+        ("all", "All"),
+        ("pending", "Pending"),
+        ("confirmed", "Confirmed")
+    };
+
+    if (Model.IncludeInProgress)
+    {
+        tabs.Add(("inprogress", "In Progress"));
+    }
+
+    tabs.Add(("completed", "Completed"));
+    tabs.Add(("cancelled", "Cancelled"));
+
+    var isClient = string.Equals(Model.Mode, "client", StringComparison.OrdinalIgnoreCase);
+}
+
+<div class="filter-tabs" @(isClient ? Html.Raw("data-client-filter=\"true\"") : null)>
+    @foreach (var tab in tabs)
+    {
+        if (isClient)
+        {
+            var clientValue = tab.Value == "all" ? "all" : char.ToUpper(tab.Value[0]) + tab.Value[1..];
+            <a href="#" class="filter-tab @(tab.Value == "all" ? "active" : "")" data-filter="@clientValue">@tab.Label</a>
+        }
+        else
+        {
+            <a href="@Url.Action(Model.ActionName, new { status = tab.Value })"
+               class="filter-tab @(Model.CurrentStatus == tab.Value ? "active" : "")">@tab.Label</a>
+        }
+    }
+</div>
+
+@if (isClient)
+{
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const tabs = document.querySelectorAll('.filter-tabs[data-client-filter] .filter-tab');
+            tabs.forEach(function (tab) {
+                tab.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    tabs.forEach(t => t.classList.remove('active'));
+                    tab.classList.add('active');
+                    const filter = tab.dataset.filter;
+                    document.querySelectorAll('.appointment-card').forEach(function (card) {
+                        if (filter === 'all') {
+                            card.style.display = '';
+                            return;
+                        }
+                        const badge = card.querySelector('.status-badge');
+                        const status = badge ? badge.textContent.trim() : '';
+                        card.style.display = status.toLowerCase() === filter.toLowerCase() ? '' : 'none';
+                    });
+                });
+            });
+        });
+    </script>
+}

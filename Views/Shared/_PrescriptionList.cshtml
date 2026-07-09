@@ -1,0 +1,31 @@
+@model IEnumerable<PrescriptionItemViewModel>
+
+@{
+    var showDetails = ViewData["ShowDetails"] as bool? ?? false;
+    var prescriptions = Model?.ToList() ?? new List<PrescriptionItemViewModel>();
+}
+
+@if (prescriptions.Any())
+{
+    <div class="prescription-list">
+        @foreach (var rx in prescriptions)
+        {
+            <div class="prescription-item">
+                <div class="rx-info">
+                    <span class="rx-name">@rx.MedicationName</span>
+                    <span class="rx-dosage">@rx.Dosage</span>
+                    <span class="rx-frequency">@rx.Frequency</span>
+                    <span class="rx-status @rx.Status.ToLower()">@rx.Status</span>
+                </div>
+                @if (showDetails)
+                {
+                    <div class="rx-details">
+                        <span>Duration: @rx.Duration</span>
+                        <span>Qty: @rx.Quantity</span>
+                        <span>Prescribed: @rx.PrescribedDate.ToString("dd MMM yyyy")</span>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+}

@@ -14,5 +14,6 @@ namespace medicalapp.Models.ViewModels
         public List<MedicalRecord> MedicalRecords { get; set; } = new();
         public int UpcomingCount { get; set; }
         public int PastCount { get; set; }
+        public int ApprovedReportCount { get; set; }
     }
 }

@@ -1,0 +1,109 @@
+@model medicalapp.Models.ViewModels.InvoiceListViewModel
+
+@{
+    var isAdmin = Model.PageKind == InvoiceListPageKind.Admin;
+    var isReceptionist = Model.PageKind == InvoiceListPageKind.Receptionist;
+    var isPatient = Model.PageKind == InvoiceListPageKind.Patient;
+    var gridClass = isAdmin ? "invoice-grid-admin" : isPatient ? "invoice-grid-patient" : "invoice-grid-receptionist";
+}
+
+@if (Model.Invoices.Any())
+{
+    <div class="invoice-list @gridClass">
+        <div class="invoice-header-row">
+            <span>Invoice #</span>
+            @if (!isPatient)
+            {
+                <span>Patient</span>
+            }
+            <span>Doctor</span>
+            <span>Date</span>
+            <span>Total</span>
+            <span>Status</span>
+            @if (isAdmin)
+            {
+                <span>LHDN Sync</span>
+            }
+            <span>Actions</span>
+        </div>
+
+        @foreach (var invoice in Model.Invoices)
+        {
+            <div class="invoice-item">
+                <span class="invoice-number">@invoice.InvoiceNumber</span>
+                @if (!isPatient)
+                {
+                    <span>@invoice.PatientName</span>
+                }
+                <span>@invoice.DoctorName</span>
+                <span>@invoice.IssueDate.ToString("dd MMM yyyy")</span>
+                <span>RM @invoice.TotalAmount.ToString("F2")</span>
+                <span>
+                    @if (isReceptionist && invoice.Status != "Paid" && invoice.IsSyncedWithLhdn)
+                    {
+                        <span class="status-badge synced">Synced</span>
+                    }
+                    else
+                    {
+                        @await Html.PartialAsync("_StatusBadge", invoice.Status)
+                    }
+                </span>
+                @if (isAdmin)
+                {
+                    <span>
+                        @if (invoice.IsSyncedWithLhdn)
+                        {
+                            <span class="status-badge synced">Synced</span>
+                            <span class="lhdn-ref">@invoice.LhdnReferenceId</span>
+                        }
+                        else
+                        {
+                            <span class="status-badge not-synced">Not Synced</span>
+                        }
+                    </span>
+                }
+                <span class="invoice-actions">
+                    <a href="@Url.Action("InvoiceDetails", new { id = invoice.Id })" class="btn btn-sm @(isReceptionist ? "btn-primary" : "btn-outline")">
+                        @if (isReceptionist)
+                        {
+                            <i class="fas fa-eye"></i>
+                        }
+                        View
+                    </a>
+                    @if (isReceptionist && invoice.Status == "Unpaid")
+                    {
+                        <a href="@Url.Action("InvoiceDetails", new { id = invoice.Id })" class="btn btn-sm btn-success">
+                            <i class="fas fa-check"></i> Pay
+                        </a>
+                    }
+                </span>
+            </div>
+        }
+    </div>
+
+    <div class="summary-stats">
+        @if (isAdmin)
+        {
+            <p>
+                <strong>Total Invoices:</strong> @Model.TotalCount |
+                <strong>Synced with LHDN:</strong> @Model.SyncedCount |
+                <strong>Pending Sync:</strong> @Model.PendingSyncCount
+            </p>
+        }
+        else if (isReceptionist)
+        {
+            <span><strong>Total:</strong> @Model.TotalCount</span>
+            <span><strong>Unpaid:</strong> @Model.UnpaidCount</span>
+            <span><strong>Paid:</strong> @Model.PaidCount</span>
+            <span><strong>Synced:</strong> @Model.SyncedCount</span>
+        }
+    </div>
+}
+else
+{
+    @await Html.PartialAsync("_EmptyState", new EmptyStateViewModel
+    {
+        Message = "No invoices found.",
+        IconClass = isReceptionist ? "fas fa-file-invoice" : null
+    })
+}

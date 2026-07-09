@@ -1,6 +1,7 @@
 @model medicalapp.Models.ViewModels.BookAppointmentViewModel
 
 @{
+    ViewData["PageCss"] = "~/css/pages/appointments.css";
     ViewData["Title"] = "Book Appointment - MediCloud";
     Layout = "_Layout";
 }
@@ -9,18 +10,7 @@
     <div class="container">
         <h2>📅 Book an Appointment</h2>
         <p class="text-muted">Select a doctor and choose your preferred date and time.</p>
-
-        @if (TempData["Error"] != null)
-        {
-            <div class="alert alert-danger">@TempData["Error"]</div>
-        }
-
-        @if (TempData["Success"] != null)
-        {
-            <div class="alert alert-success">
-                @TempData["Success"]
-            </div>
-        }
+        @await Html.PartialAsync("_TempDataAlerts")
 
         <div class="booking-card">
             <form asp-action="BookAppointment" method="post">
@@ -108,127 +98,3 @@
         </div>
     </div>
 </div>
-
-@section Styles {
-    <style>
-        .booking-container {
-            padding: 40px 0;
-        }
-
-        .booking-container h2 {
-            color: #003366;
-            margin-bottom: 5px;
-        }
-
-        .booking-card {
-            background: white;
-            padding: 30px;
-            border-radius: 12px;
-            box-shadow: 0 5px 20px rgba(0,0,0,0.08);
-            margin-top: 25px;
-            max-width: 700px;
-        }
-
-        .form-step {
-            margin-bottom: 30px;
-            padding-bottom: 25px;
-            border-bottom: 1px solid #eee;
-        }
-
-        .form-step:last-child {
-            border-bottom: none;
-            margin-bottom: 0;
-            padding-bottom: 0;
-        }
-
-        .form-step h4 {
-            color: #003366;
-            margin-bottom: 15px;
-            font-size: 1.1rem;
-        }
-
-        .form-group {
-            margin-bottom: 15px;
-        }
-
-        .form-control {
-            width: 100%;
-            padding: 10px 12px;
-            border: 1px solid #ddd;
-            border-radius: 8px;
-            font-size: 14px;
-        }
-
-        .form-control:focus {
-            outline: none;
-            border-color: #0056a7;
-        }
-
-        .form-text {
-            color: #666;
-            font-size: 0.85rem;
-        }
-
-        .summary {
-            background: #f8f9fa;
-            padding: 20px !important;
-            border-radius: 10px;
-            border-bottom: none !important;
-        }
-
-        .summary-grid {
-            display: grid;
-            gap: 10px;
-        }
-
-        .summary-item {
-            display: flex;
-            justify-content: space-between;
-            padding: 8px 0;
-            border-bottom: 1px solid #eee;
-        }
-
-        .summary-item.total {
-            border-bottom: none;
-            font-weight: 700;
-            font-size: 1.1rem;
-        }
-
-        .summary-label { color: #666; }
-        .summary-value { color: #003366; font-weight: 600; }
-        .summary-item.total .summary-value { color: #0056a7; font-size: 1.3rem; }
-
-        .form-actions {
-            margin-top: 25px;
-            display: flex;
-            gap: 15px;
-            flex-wrap: wrap;
-        }
-
-        .btn-lg {
-            padding: 12px 30px;
-            font-size: 1rem;
-        }
-
-        .alert {
-            padding: 12px 20px;
-            border-radius: 8px;
-            margin-bottom: 20px;
-        }
-
-        .alert-success {
-            background: #d4edda;
-            color: #155724;
-            border: 1px solid #c3e6cb;
-        }
-
-        .text-danger {
-            color: #dc3545;
-            font-size: 0.9rem;
-        }
-
-        .text-muted {
-            color: #666;
-        }
-    </style>
-}

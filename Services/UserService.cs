@@ -371,6 +371,9 @@ public class UserService : IUserService
             .Where(p => p.PatientId == patientId && p.Status == "Active")
             .ToListAsync(cancellationToken);
 
+        var approvedReportCount = await _context.MedicalReportRequests
+            .CountAsync(r => r.PatientId == patientId && r.Status == "Approved", cancellationToken);
+
         return new PatientDashboardViewModel
         {
             PatientId = patient.Id,
@@ -389,7 +392,8 @@ public class UserService : IUserService
                 .Count(a => a.AppointmentDate >= DateTime.Today && a.Status != "Cancelled"),
             PastCount = appointments
                 .Count(a => a.AppointmentDate < DateTime.Today || a.Status == "Completed"),
-            ActivePrescriptions = activePrescriptions
+            ActivePrescriptions = activePrescriptions,
+            ApprovedReportCount = approvedReportCount
         };
     }
 
@@ -466,6 +470,46 @@ public class UserService : IUserService
 
         await _context.SaveChangesAsync(cancellationToken);
         return MedicalReportRequestResult.Succeeded();
+    }
+
+    public async Task<List<MedicalReportRequest>> GetMedicalReportRequestsForPatientAsync(
+        int patientId,
+        CancellationToken cancellationToken = default)
+    {
+        return await _context.MedicalReportRequests
+            .Include(r => r.Doctor)
+                .ThenInclude(d => d.User)
+            .Where(r => r.PatientId == patientId)
+            .OrderByDescending(r => r.RequestDate)
+            .ToListAsync(cancellationToken);
+    }
+
+    public async Task<PatientMedicalReportDetailsViewModel?> GetMedicalReportDetailsForPatientAsync(
+        int patientId,
+        int requestId,
+        CancellationToken cancellationToken = default)
+    {
+        var request = await _context.MedicalReportRequests
+            .Include(r => r.Doctor)
+                .ThenInclude(d => d.User)
+            .FirstOrDefaultAsync(r => r.Id == requestId && r.PatientId == patientId, cancellationToken);
+
+        return request == null
+            ? null
+            : PatientMedicalReportDetailsViewModel.FromRequest(request);
+    }
+
+    public async Task<MedicalReportRequest?> GetApprovedMedicalReportForDownloadAsync(
+        int patientId,
+        int requestId,
+        CancellationToken cancellationToken = default)
+    {
+        return await _context.MedicalReportRequests
+            .Include(r => r.Doctor)
+                .ThenInclude(d => d.User)
+            .FirstOrDefaultAsync(
+                r => r.Id == requestId && r.PatientId == patientId && r.Status == "Approved",
+                cancellationToken);
     }
 
     public async Task<PublicDoctorSearchResult> SearchPublicDoctorsAsync(

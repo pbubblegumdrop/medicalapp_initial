@@ -25,11 +25,11 @@ public interface IDoctorService
 
     Task<GenerateReportViewModel?> BuildGenerateReportViewModelAsync(int doctorId, int requestId, string doctorDisplayName, CancellationToken cancellationToken = default);
 
-    Task<DoctorMutationResult> ApproveReportRequestAsync(int requestId, string approvedBy, string reportContent, string summary, CancellationToken cancellationToken = default);
+    Task<DoctorMutationResult> ApproveReportRequestAsync(int requestId, int doctorId, string approvedBy, string reportContent, string summary, CancellationToken cancellationToken = default);
 
-    Task<RejectReportRequestViewModel?> GetRejectReportViewModelAsync(int requestId, CancellationToken cancellationToken = default);
+    Task<RejectReportRequestViewModel?> GetRejectReportViewModelAsync(int requestId, int doctorId, CancellationToken cancellationToken = default);
 
-    Task<DoctorMutationResult> RejectReportRequestAsync(int requestId, string approvedBy, string rejectionReason, CancellationToken cancellationToken = default);
+    Task<DoctorMutationResult> RejectReportRequestAsync(int requestId, int doctorId, string approvedBy, string rejectionReason, CancellationToken cancellationToken = default);
 
     Task<CreateReferralViewModel?> BuildCreateReferralViewModelAsync(int fromDoctorId, int patientId, CancellationToken cancellationToken = default);
 
@@ -74,10 +74,13 @@ public sealed class DoctorMutationResult
 {
     public bool Success { get; init; }
     public bool NotFound { get; init; }
+    public bool Forbidden { get; init; }
 
     public static DoctorMutationResult Succeeded() => new() { Success = true };
 
     public static DoctorMutationResult NotFoundResult() => new() { NotFound = true };
+
+    public static DoctorMutationResult ForbiddenResult() => new() { Forbidden = true };
 }
 
 public sealed class ConsentRequestResult

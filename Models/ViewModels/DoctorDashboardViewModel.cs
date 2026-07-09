@@ -14,5 +14,6 @@ namespace medicalapp.Models.ViewModels
         public int TotalPatients { get; set; }
         public int TodayCount { get; set; }
         public int PendingCount { get; set; }
+        public int PendingReportRequests { get; set; }
     }
 }

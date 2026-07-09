@@ -1,0 +1,49 @@
+@{
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString();
+    var action = ViewContext.RouteData.Values["action"]?.ToString();
+    var isDoctor = controller == "Doctor";
+    var isRequestsActive = isDoctor && action is "MyReferrals" or "ReportRequests" or "GenerateReport" or "RejectReportRequest";
+    var pendingReferrals = ViewBag.PendingReferrals as int? ?? 0;
+}
+
+<li>
+    <a href="@Url.Action("Dashboard", "Doctor")" class="@(isDoctor && action == "Dashboard" ? "active" : "")">
+        <i class="fas fa-th-large"></i> Dashboard
+    </a>
+</li>
+<li>
+    <a href="@Url.Action("Appointments", "Doctor")" class="@(isDoctor && action == "Appointments" ? "active" : "")">
+        <i class="fas fa-calendar-check"></i> Appointments
+    </a>
+</li>
+<li>
+    <a href="@Url.Action("MyPatients", "Doctor")" class="@(isDoctor && action == "MyPatients" ? "active" : "")">
+        <i class="fas fa-user-friends"></i> Patients
+    </a>
+</li>
+<li class="dropdown @(isRequestsActive ? "nav-group-active" : "")">
+    <a class="dropdown-toggle" href="#" aria-haspopup="true" aria-expanded="false">
+        <i class="fas fa-inbox"></i> Requests
+        @if (pendingReferrals > 0)
+        {
+            <span class="badge badge-danger nav-badge">@pendingReferrals</span>
+        }
+        <i class="fas fa-chevron-down nav-chevron"></i>
+    </a>
+    <ul class="dropdown-menu">
+        <li>
+            <a href="@Url.Action("MyReferrals", "Doctor")" class="@(isDoctor && action == "MyReferrals" ? "active" : "")">
+                <i class="fas fa-share-alt"></i> Referrals
+                @if (pendingReferrals > 0)
+                {
+                    <span class="badge badge-danger nav-badge">@pendingReferrals</span>
+                }
+            </a>
+        </li>
+        <li>
+            <a href="@Url.Action("ReportRequests", "Doctor")" class="@(isDoctor && action is "ReportRequests" or "GenerateReport" or "RejectReportRequest" ? "active" : "")">
+                <i class="fas fa-file-medical"></i> Report Requests
+            </a>
+        </li>
+    </ul>
+</li>

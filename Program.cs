@@ -13,6 +13,7 @@ builder.Services.AddScoped<IInvoiceService, InvoiceService>();
 builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<IAdminService, AdminService>();
 builder.Services.AddScoped<IDoctorService, DoctorService>();
+builder.Services.AddScoped<IMedicalReportPdfService, MedicalReportPdfService>();
 
 // Add DbContext
 builder.Services.AddDbContext<ApplicationDbContext>(options =>

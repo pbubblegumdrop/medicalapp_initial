@@ -1,0 +1,326 @@
+/* Admin management pages */
+
+.users-container,
+.departments-container,
+.create-user-container {
+    padding: 40px 0;
+}
+
+.users-container h2,
+.departments-container h2,
+.create-user-container h2 {
+    color: #003366;
+    margin-bottom: 5px;
+}
+
+.search-section {
+    margin: 20px 0 30px;
+}
+
+.search-form {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.search-input,
+.search-form .form-control {
+    flex: 1;
+    min-width: 250px;
+    padding: 10px 15px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    font-size: 14px;
+}
+
+.search-input:focus,
+.search-form .form-control:focus {
+    outline: none;
+    border-color: #0056a7;
+}
+
+.user-list {
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+    overflow: hidden;
+}
+
+.user-header,
+.user-item {
+    display: grid;
+    grid-template-columns: 2fr 2fr 2fr 1fr;
+    padding: 12px 20px;
+    align-items: center;
+}
+
+.user-header {
+    background: #f4f6f9;
+    font-weight: 600;
+    color: #003366;
+    border-bottom: 2px solid #e9ecef;
+}
+
+.user-item {
+    border-bottom: 1px solid #f4f6f9;
+}
+
+.user-item:last-child { border-bottom: none; }
+
+.user-name { font-weight: 500; color: #003366; }
+.user-email { color: #333; }
+.user-roles { color: #666; font-size: 0.9rem; }
+.no-role { color: #dc3545; font-style: italic; }
+
+.user-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.department-form {
+    background: white;
+    padding: 20px;
+    border-radius: 12px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+    margin: 20px 0;
+}
+
+.form-row {
+    display: flex;
+    gap: 15px;
+    align-items: center;
+}
+
+.form-row .form-control {
+    flex: 1;
+}
+
+.department-list { margin-top: 30px; }
+.department-list h4 { color: #003366; margin-bottom: 15px; }
+
+.department-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 12px;
+}
+
+.department-item {
+    background: white;
+    padding: 12px 18px;
+    border-radius: 8px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.dept-name { font-weight: 500; color: #003366; }
+
+.create-card {
+    background: white;
+    padding: 30px;
+    border-radius: 12px;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+    max-width: 700px;
+    margin-top: 25px;
+}
+
+.form-section {
+    margin-bottom: 25px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid #eee;
+}
+
+.form-section:last-child { border-bottom: none; }
+
+.form-section h4 {
+    color: #003366;
+    margin-bottom: 15px;
+    font-size: 1rem;
+}
+
+.form-group.half,
+.form-row .half { flex: 1; }
+
+.text-danger { color: #dc3545; font-size: 0.9rem; }
+
+@media (max-width: 768px) {
+    .user-header,
+    .user-item {
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+    }
+
+    .user-header span:last-child,
+    .user-item .user-actions {
+        grid-column: 1 / -1;
+    }
+
+    .form-row { flex-direction: column; }
+    .form-row .half { width: 100%; }
+
+    .details-grid { grid-template-columns: 1fr; gap: 10px; }
+    .role-checkboxes { flex-direction: column; }
+}
+
+/* User details */
+.user-details-container { padding: 40px 0; }
+.user-details-container h2 { color: #003366; margin-bottom: 5px; }
+
+.user-details-container .details-card { max-width: 700px; margin: 20px 0; }
+
+.user-details-container .details-grid {
+    gap: 15px 30px;
+    margin-bottom: 25px;
+}
+
+.user-details-container .detail-item { margin-bottom: 5px; }
+
+.user-details-container .detail-label {
+    font-size: 0.85rem;
+    color: #666;
+    text-transform: none;
+    letter-spacing: normal;
+}
+
+.user-details-container .detail-value {
+    font-size: 1.05rem;
+}
+
+.role-section {
+    border-top: 1px solid #eee;
+    padding-top: 20px;
+}
+
+.role-section h3 {
+    color: #003366;
+    margin-bottom: 15px;
+    font-size: 1.1rem;
+}
+
+.role-checkboxes {
+    display: flex;
+    gap: 15px;
+    flex-wrap: wrap;
+    margin-bottom: 15px;
+}
+
+.role-checkbox {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    padding: 6px 12px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    transition: all 0.2s;
+}
+
+.role-checkbox:hover { background: #f4f6f9; }
+
+.role-checkbox input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+}
+
+/* Insurance analytics */
+.analytics-container { padding: 40px 0; }
+.analytics-container h2 { color: #003366; margin-bottom: 5px; }
+
+.d-flex { display: flex; }
+.justify-content-between { justify-content: space-between; }
+.align-items-center { align-items: center; }
+
+.summary-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 20px;
+    margin: 20px 0 30px;
+}
+
+.summary-card {
+    background: white;
+    padding: 20px;
+    border-radius: 12px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+    text-align: center;
+}
+
+.summary-number {
+    display: block;
+    font-size: 2rem;
+    font-weight: 700;
+    color: #003366;
+}
+
+.summary-label {
+    color: #666;
+    font-size: 0.9rem;
+}
+
+.insurance-list,
+.analytics-list {
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+    overflow: hidden;
+    margin-top: 20px;
+}
+
+.insurance-header,
+.analytics-header {
+    display: grid;
+    padding: 12px 20px;
+    background: #f4f6f9;
+    font-weight: 600;
+    color: #003366;
+    border-bottom: 2px solid #e9ecef;
+}
+
+.insurance-header { grid-template-columns: 2fr 1fr 1.5fr 1fr 1.5fr; }
+.analytics-header { grid-template-columns: 2fr 1fr 2fr; }
+
+.insurance-item,
+.analytics-item {
+    display: grid;
+    padding: 12px 20px;
+    border-bottom: 1px solid #f4f6f9;
+    align-items: center;
+}
+
+.insurance-item { grid-template-columns: 2fr 1fr 1.5fr 1fr 1.5fr; }
+.analytics-item { grid-template-columns: 2fr 1fr 2fr; }
+
+.insurance-item:last-child,
+.analytics-item:last-child { border-bottom: none; }
+
+.provider-name { font-weight: 500; color: #003366; }
+.provider-code { color: #666; font-family: monospace; }
+.patient-count { color: #333; }
+
+.progress-bar {
+    background: #e9ecef;
+    border-radius: 10px;
+    height: 20px;
+    overflow: hidden;
+    display: inline-block;
+    width: 80%;
+    vertical-align: middle;
+}
+
+.progress-fill {
+    background: linear-gradient(90deg, #0056a7, #007bff);
+    height: 100%;
+    border-radius: 10px;
+    transition: width 0.3s ease;
+}
+
+.percentage-text {
+    margin-left: 10px;
+    font-weight: 500;
+    color: #003366;
+    vertical-align: middle;
+}
+
+.analytics-container .analytics-section { margin-top: 40px; }
+.analytics-container .analytics-section h4 { color: #003366; margin-bottom: 15px; }

@@ -1,6 +1,7 @@
 @model medicalapp.Models.ViewModels.UserProfileViewModel
 
 @{
+    ViewData["PageCss"] = "~/css/pages/account.css";
     ViewData["Title"] = "My Profile - MediCloud";
     Layout = "_Layout";
 }
@@ -10,12 +11,11 @@
         <h2><i class="fas fa-id-card" style="color: #0056a7; margin-right: 10px;"></i> My Profile Settings</h2>
         <p class="text-muted">Manage your personal information, role settings, and password</p>
 
-        @if (TempData["Success"] != null)
-        {
-            <div class="alert alert-success">
-                <i class="fas fa-check-circle"></i> @TempData["Success"]
-            </div>
+        @{
+    ViewData["PageCss"] = "~/css/pages/account.css";
+            ViewData["ShowAlertIcons"] = true;
         }
+        @await Html.PartialAsync("_TempDataAlerts")
 
         @if (!ViewData.ModelState.IsValid)
         {
@@ -197,7 +197,7 @@
                             <div class="row">
                                 <div class="col-md-12">
                                     <div class="alert alert-info" style="margin-top: 15px; background: #e2f0fd; border: 1px solid #b8daff; color: #004085; padding: 12px 20px; border-radius: 8px;">
-                                        <i class="fas fa-user-shield"></i> You are logged in with Administrative privileges. Manage clinic settings in the <a href="/Admin/Settings" style="font-weight: 600; color: #0056a7; text-decoration: none;">System Settings</a> tab.
+                                        <i class="fas fa-user-shield"></i> You have administrative privileges. Use the <a href="@Url.Action("Dashboard", "Admin")" style="font-weight: 600; color: #0056a7; text-decoration: none;">Admin Dashboard</a> to manage users, departments, and reports.
                                     </div>
                                 </div>
                             </div>
@@ -279,7 +279,7 @@
                                             <span class="visit-date">@appt.AppointmentDate.ToString("dd MMM yyyy")</span>
                                             <span class="visit-doctor">Dr. @appt.Doctor?.User?.FirstName @appt.Doctor?.User?.LastName</span>
                                             <span class="visit-diagnosis">@(string.IsNullOrEmpty(appt.Diagnosis) ? "No diagnosis recorded" : appt.Diagnosis)</span>
-                                            <span class="status-badge @appt.Status.ToLower()">@appt.Status</span>
+                                            @await Html.PartialAsync("_StatusBadge", appt.Status)
                                         </div>
                                     }
                                 </div>
@@ -287,7 +287,7 @@
                             }
                             else
                             {
-                                <p class="empty-state">No visit history found.</p>
+                                @await Html.PartialAsync("_EmptyState", new EmptyStateViewModel { Message = "No visit history found." })
                             }
                         </div>
                     </div>
@@ -334,264 +334,6 @@
     </div>
 </div>
 
-@section Styles {
-    <style>
-        .profile-container { padding: 40px 0; }
-        .profile-container h2 { color: #003366; margin-bottom: 5px; }
-        .text-muted { color: #666; font-size: 0.95rem; }
-
-        /* Tabs Styles */
-        .profile-tabs {
-            display: flex;
-            gap: 10px;
-            margin: 25px 0;
-            border-bottom: 2px solid #e9ecef;
-            padding-bottom: 10px;
-        }
-        .profile-tab-btn {
-            background: none;
-            border: none;
-            padding: 10px 20px;
-            font-size: 1rem;
-            font-weight: 600;
-            color: #6c757d;
-            cursor: pointer;
-            border-radius: 8px;
-            transition: all 0.3s;
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-        }
-        .profile-tab-btn:hover {
-            background: #f8f9fa;
-            color: #0056a7;
-        }
-        .profile-tab-btn.active {
-            background: #e2f0fd;
-            color: #0056a7;
-        }
-
-        .profile-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-            gap: 25px;
-            margin-top: 20px;
-        }
-
-        .profile-card {
-            background: white;
-            border-radius: 16px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
-            overflow: hidden;
-            border: 1px solid #e9ecef;
-        }
-        .profile-card.full-width {
-            grid-column: 1 / -1;
-        }
-
-        .card-header {
-            background: #f8f9fa;
-            padding: 15px 25px;
-            border-bottom: 1px solid #e9ecef;
-        }
-        .card-header h3 {
-            margin: 0;
-            font-size: 1.1rem;
-            color: #003366;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-        .card-header h3 i { color: #0056a7; }
-
-        .card-body { padding: 25px; }
-
-        .profile-row {
-            display: flex;
-            justify-content: space-between;
-            padding: 10px 0;
-            border-bottom: 1px solid #f4f6f9;
-        }
-        .profile-row:last-child {
-            border-bottom: none;
-        }
-        .profile-row .label {
-            color: #666;
-            font-weight: 500;
-            font-size: 0.95rem;
-        }
-        .profile-row .value {
-            color: #003366;
-            font-weight: 600;
-            font-size: 0.95rem;
-        }
-
-        /* Visit History Styles */
-        .visit-list {
-            display: grid;
-            gap: 10px;
-        }
-        .visit-item {
-            display: flex;
-            gap: 15px;
-            align-items: center;
-            padding: 12px 18px;
-            background: #f8f9fa;
-            border-radius: 8px;
-            flex-wrap: wrap;
-        }
-        .visit-date { font-weight: 600; color: #003366; min-width: 120px; }
-        .visit-doctor { color: #0056a7; font-weight: 500; }
-        .visit-diagnosis { color: #333; flex: 1; }
-
-        .status-badge {
-            padding: 4px 12px;
-            border-radius: 20px;
-            font-size: 0.75rem;
-            font-weight: 600;
-        }
-        .status-badge.pending { background: #ffc107; color: #856404; }
-        .status-badge.confirmed { background: #28a745; color: white; }
-        .status-badge.completed { background: #6c757d; color: white; }
-        .status-badge.cancelled { background: #dc3545; color: white; }
-
-        .form-group label {
-            font-weight: 500;
-            color: #495057;
-            margin-bottom: 8px;
-            display: inline-block;
-            font-size: 0.9rem;
-        }
-
-        .form-control {
-            width: 100%;
-            padding: 10px 15px;
-            border: 1px solid #ced4da;
-            border-radius: 8px;
-            font-size: 0.95rem;
-            transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
-        }
-        .form-control:focus {
-            outline: none;
-            border-color: #0056a7;
-            box-shadow: 0 0 0 3px rgba(0, 86, 167, 0.1);
-        }
-
-        .mt-3 { margin-top: 15px; }
-        .mt-4 { margin-top: 30px; }
-        .row {
-            display: flex;
-            flex-wrap: wrap;
-            margin-right: -15px;
-            margin-left: -15px;
-        }
-        .col-md-6 {
-            flex: 0 0 50%;
-            max-width: 50%;
-            padding-right: 15px;
-            padding-left: 15px;
-            box-sizing: border-box;
-        }
-        .col-md-12 {
-            flex: 0 0 100%;
-            max-width: 100%;
-            padding-right: 15px;
-            padding-left: 15px;
-            box-sizing: border-box;
-        }
-        .col-md-4 {
-            flex: 0 0 33.3333%;
-            max-width: 33.3333%;
-            padding-right: 15px;
-            padding-left: 15px;
-            box-sizing: border-box;
-        }
-
-        .profile-actions {
-            margin-top: 30px;
-            display: flex;
-            justify-content: flex-end;
-        }
-
-        .btn-primary {
-            background: #0056a7;
-            color: white;
-            padding: 12px 28px;
-            border-radius: 30px;
-            border: none;
-            font-weight: 600;
-            cursor: pointer;
-            transition: background 0.3s;
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-        }
-        .btn-primary:hover { background: #003d7a; }
-
-        .empty-state { text-align: center; color: #666; padding: 20px; }
-
-        .alert {
-            padding: 15px 20px;
-            border-radius: 12px;
-            margin-bottom: 25px;
-            font-weight: 500;
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            border: 1px solid transparent;
-        }
-        .alert-success {
-            background-color: #e6f6ec !important;
-            color: #1f7842 !important;
-            border-color: #c7ebc8 !important;
-        }
-        .alert-success i {
-            color: #2e7d32 !important;
-            font-size: 1.2rem;
-        }
-        .alert-danger {
-            background-color: #fdf2f2 !important;
-            color: #c81e1e !important;
-            border-color: #f8b4b4 !important;
-        }
-        .alert-danger i {
-            color: #c81e1e !important;
-            font-size: 1.2rem;
-        }
-
-        /* Form validation feedback styles */
-        .input-validation-error {
-            border-color: #c81e1e !important;
-            background-color: #fdf2f2 !important;
-        }
-        .input-validation-error:focus {
-            box-shadow: 0 0 0 3px rgba(200, 30, 30, 0.15) !important;
-        }
-        .field-validation-error {
-            color: #c81e1e;
-            font-size: 0.85rem;
-            font-weight: 600;
-            margin-top: 6px;
-            display: block;
-        }
-
-        @@media (max-width: 768px) {
-            .profile-layout-grid, .profile-grid {
-                grid-template-columns: 1fr;
-            }
-            .col-md-6, .col-md-4 {
-                flex: 0 0 100%;
-                max-width: 100%;
-                margin-top: 10px;
-            }
-            .visit-item {
-                flex-direction: column;
-                align-items: flex-start;
-                gap: 5px;
-            }
-        }
-    </style>
-}
 
 @section Scripts {
     <script>
