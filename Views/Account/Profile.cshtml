@@ -17,7 +17,13 @@
             </div>
         }
 
-        <div asp-validation-summary="All" class="text-danger alert alert-danger" style="display: @(ViewData.ModelState.IsValid ? "none" : "block")"></div>
+        @if (!ViewData.ModelState.IsValid)
+        {
+            <div class="alert alert-danger">
+                <i class="fas fa-exclamation-triangle" style="margin-right: 5px;"></i> <strong>Update Failed!</strong> Please review and correct the errors listed below:
+                <div asp-validation-summary="All" class="text-danger mt-2" style="font-size: 0.9rem; list-style-type: square; padding-left: 20px;"></div>
+            </div>
+        }
 
         <!-- Tabs Navigation -->
         <div class="profile-tabs">
@@ -126,19 +132,75 @@
                     <div class="card-body">
                         @if (Model.Role == "Doctor" && Model.DoctorInfo != null)
                         {
-                            @await Html.PartialAsync("_DoctorProfileFields", Model.DoctorInfo)
+                            <div class="row">
+                                <div class="form-group col-md-6">
+                                    <label asp-for="DoctorInfo.Specialization"></label>
+                                    <input asp-for="DoctorInfo.Specialization" class="form-control" readonly style="background-color: #f1f3f5; cursor: not-allowed;" />
+                                </div>
+                                <div class="form-group col-md-6">
+                                    <label asp-for="DoctorInfo.Department"></label>
+                                    <input asp-for="DoctorInfo.Department" class="form-control" readonly style="background-color: #f1f3f5; cursor: not-allowed;" />
+                                </div>
+                            </div>
+                            <div class="row mt-3">
+                                <div class="form-group col-md-4">
+                                    <label asp-for="DoctorInfo.YearsOfExperience">Years of Experience</label>
+                                    <input asp-for="DoctorInfo.YearsOfExperience" class="form-control" type="number" readonly style="background-color: #f1f3f5; cursor: not-allowed;" />
+                                </div>
+                                <div class="form-group col-md-4">
+                                    <label asp-for="DoctorInfo.ConsultationFee">Consultation Fee (RM)</label>
+                                    <input asp-for="DoctorInfo.ConsultationFee" class="form-control" type="number" step="0.01" readonly style="background-color: #f1f3f5; cursor: not-allowed;" />
+                                </div>
+                                <div class="form-group col-md-4">
+                                    <label asp-for="DoctorInfo.LicenseNumber">License Number</label>
+                                    <input asp-for="DoctorInfo.LicenseNumber" class="form-control" readonly style="background-color: #f1f3f5; cursor: not-allowed;" />
+                                </div>
+                            </div>
+                            <div class="row mt-2">
+                                <div class="col-md-12">
+                                    <small class="text-muted"><i class="fas fa-info-circle"></i> Specialization, Department, Consultation Fee, and License fields are locked for security and auditing purposes. Contact system administration to request updates.</small>
+                                </div>
+                            </div>
                         }
                         else if (Model.Role == "Patient" && Model.PatientInfo != null)
                         {
-                            @await Html.PartialAsync("_PatientProfileFields", Model.PatientInfo)
+                            <div class="row">
+                                <div class="form-group col-md-4">
+                                    <label asp-for="PatientInfo.EmergencyContactName">Emergency Contact Name</label>
+                                    <input asp-for="PatientInfo.EmergencyContactName" class="form-control" />
+                                    <span asp-validation-for="PatientInfo.EmergencyContactName" class="text-danger"></span>
+                                </div>
+                                <div class="form-group col-md-4">
+                                    <label asp-for="PatientInfo.EmergencyContactPhone">Emergency Contact Phone</label>
+                                    <input asp-for="PatientInfo.EmergencyContactPhone" class="form-control" />
+                                    <span asp-validation-for="PatientInfo.EmergencyContactPhone" class="text-danger"></span>
+                                </div>
+                                <div class="form-group col-md-4">
+                                    <label asp-for="PatientInfo.EmergencyContactRelationship">Relationship</label>
+                                    <input asp-for="PatientInfo.EmergencyContactRelationship" class="form-control" />
+                                    <span asp-validation-for="PatientInfo.EmergencyContactRelationship" class="text-danger"></span>
+                                </div>
+                            </div>
                         }
                         else if (Model.Role == "Receptionist")
                         {
-                            @await Html.PartialAsync("_ReceptionistProfileFields")
+                            <div class="row">
+                                <div class="col-md-12">
+                                    <div class="alert alert-info" style="margin-top: 15px; background: #e2f0fd; border: 1px solid #b8daff; color: #004085; padding: 12px 20px; border-radius: 8px;">
+                                        <i class="fas fa-info-circle"></i> Receptionist profiles contain only basic account settings. Work shifts and schedule adjustments are managed centrally.
+                                    </div>
+                                </div>
+                            </div>
                         }
                         else if (Model.Role == "Admin")
                         {
-                            @await Html.PartialAsync("_AdminProfileFields")
+                            <div class="row">
+                                <div class="col-md-12">
+                                    <div class="alert alert-info" style="margin-top: 15px; background: #e2f0fd; border: 1px solid #b8daff; color: #004085; padding: 12px 20px; border-radius: 8px;">
+                                        <i class="fas fa-user-shield"></i> You are logged in with Administrative privileges. Manage clinic settings in the <a href="/Admin/Settings" style="font-weight: 600; color: #0056a7; text-decoration: none;">System Settings</a> tab.
+                                    </div>
+                                </div>
+                            </div>
                         }
                     </div>
                 </div>
@@ -468,6 +530,51 @@
 
         .empty-state { text-align: center; color: #666; padding: 20px; }
 
+        .alert {
+            padding: 15px 20px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border: 1px solid transparent;
+        }
+        .alert-success {
+            background-color: #e6f6ec !important;
+            color: #1f7842 !important;
+            border-color: #c7ebc8 !important;
+        }
+        .alert-success i {
+            color: #2e7d32 !important;
+            font-size: 1.2rem;
+        }
+        .alert-danger {
+            background-color: #fdf2f2 !important;
+            color: #c81e1e !important;
+            border-color: #f8b4b4 !important;
+        }
+        .alert-danger i {
+            color: #c81e1e !important;
+            font-size: 1.2rem;
+        }
+
+        /* Form validation feedback styles */
+        .input-validation-error {
+            border-color: #c81e1e !important;
+            background-color: #fdf2f2 !important;
+        }
+        .input-validation-error:focus {
+            box-shadow: 0 0 0 3px rgba(200, 30, 30, 0.15) !important;
+        }
+        .field-validation-error {
+            color: #c81e1e;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-top: 6px;
+            display: block;
+        }
+
         @@media (max-width: 768px) {
             .profile-layout-grid, .profile-grid {
                 grid-template-columns: 1fr;
@@ -499,10 +606,14 @@
         }
 
         $(document).ready(function() {
+            // Determine active tab from server-side TempData/ViewBag, defaulting to 'personal'
+            const activeTab = '@(TempData["ActiveTab"] ?? ViewBag.ActiveTab ?? "personal")';
+            switchProfileTab(activeTab);
+
             // Auto switch to security tab if there are password validation errors
             const passwordErrors = $('.text-danger:contains("password")').length > 0 || 
                                    $('.text-danger:contains("Password")').length > 0;
-            if (passwordErrors) {
+            if (passwordErrors && activeTab === 'personal') {
                 switchProfileTab('security');
             }
         });
